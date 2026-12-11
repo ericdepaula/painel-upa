@@ -1,0 +1,11 @@
+.vercel
+.env*
+node_modules/
+.superpowers/
+_original/
+
+# Dados de atendimento: não vão para o GitHub
+dados.js
+*.xlsx
+*.xls
+*.csv

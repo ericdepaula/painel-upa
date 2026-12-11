@@ -1,0 +1,13 @@
+# Não vai para o site publicado
+tests/
+docs/
+.superpowers/
+scripts/
+node_modules/
+LEIA-ME.txt
+_original/
+*.xlsx
+*.xls
+*.csv
+# O histórico agora fica no Vercel Blob (api/); o dados.js é só para uso local
+dados.js

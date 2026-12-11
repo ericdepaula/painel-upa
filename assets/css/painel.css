@@ -1,0 +1,37 @@
+/* Estilos exclusivos do painel */
+.chart-box { position: relative; height: 280px; }
+
+/* grade dos gráficos, mobile-first:
+ *  celular  (< 700 px)   uma coluna, na ordem do HTML
+ *  tablet   (700–1023)   duas colunas; "t-2" ocupa as duas; buracos são preenchidos (dense)
+ *  computador (≥ 1024)   12 colunas; "g-N" ocupa N colunas */
+.painel-grid { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.painel-grid > .card { margin-top: 0; }
+.painel-grid > .secao { grid-column: 1 / -1; margin-top: 10px; }
+.painel-grid > .secao h2 { margin: 0; }
+.painel-grid > .secao .note { margin-top: 8px; }
+@media (min-width: 700px) {
+  .painel-grid { gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; }
+  /* lado a lado: o gráfico mais baixo estica até a altura do vizinho, sem sobrar branco no cartão */
+  .painel-grid > .card { display: flex; flex-direction: column; }
+  .painel-grid > .card > .chart-box { flex: 1 0 auto; }
+  .painel-grid > .t-2 { grid-column: span 2; }
+}
+@media (min-width: 1024px) {
+  .painel-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .painel-grid > .g-3 { grid-column: span 3; }
+  .painel-grid > .g-4 { grid-column: span 4; }
+  .painel-grid > .g-5 { grid-column: span 5; }
+  .painel-grid > .g-6 { grid-column: span 6; }
+  .painel-grid > .g-7 { grid-column: span 7; }
+  .painel-grid > .g-8 { grid-column: span 8; }
+}
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 5px 10px; font-size: 12.5px; background: var(--surface); }
+.seg button.on { background: var(--accent); color: var(--accent-ink); }
+
+@media (max-width: 600px) {
+  /* seletor de faixa etária ocupa a linha toda, abaixo do título */
+  .seg { display: flex; width: 100%; }
+  .seg button { flex: 1 1 0; padding: 8px 6px; font-size: 12px; }
+}

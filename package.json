@@ -1,0 +1,12 @@
+{
+  "name": "dados-de-atendimento-upa-zno",
+  "private": true,
+  "description": "Painel de atendimentos da UPA ZNO: site estático + funções em api/ que guardam o histórico no Vercel Blob.",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "test": "node tests/executar.js && node --test tests/api/*.test.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}

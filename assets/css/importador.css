@@ -1,0 +1,13 @@
+/* Estilos exclusivos do importador */
+.drop { border: 2px dashed var(--line); border-radius: 12px; padding: 26px; text-align: center; color: var(--text2); }
+.drop.over { border-color: var(--accent); background: var(--info-bg); }
+.acoes { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+
+@media (max-width: 600px) {
+  .drop { padding: 18px 12px; }
+  /* botões Cancelar / Gravar ocupam a largura toda, o principal por último (mais perto do polegar) */
+  .acoes { display: flex; width: 100%; }
+  .acoes button { flex: 1 1 0; }
+  #sec-hist .row > .no-print { width: 100%; }
+  #sec-hist .row > .no-print .btn { display: block; text-align: center; }
+}

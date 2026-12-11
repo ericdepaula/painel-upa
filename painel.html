@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de atendimentos - UPA ZNO</title>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/componentes.css">
+<link rel="stylesheet" href="assets/css/painel.css">
+<script src="js/ui/tema.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Painel de atendimentos – UPA ZNO</h1>
+      <p class="sub" id="atualizado">&nbsp;</p>
+    </div>
+    <div class="lado no-print">
+      <div class="controls" id="controles" hidden>
+        <label class="f">Período
+          <select id="sel-periodo"></select>
+        </label>
+        <label class="f" id="lbl-ini" hidden>De <input type="date" id="d-ini"></label>
+        <label class="f" id="lbl-fim" hidden>Até <input type="date" id="d-fim"></label>
+        <button id="btn-print" title="Imprimir ou salvar em PDF">Imprimir</button>
+      </div>
+      <button id="btn-tema" class="btn-tema" type="button"></button>
+    </div>
+  </header>
+  <div id="conteudo"></div>
+</div>
+
+<!-- bibliotecas -->
+<script src="assets/vendor/chart.umd.min.js"></script>
+<!-- núcleo -->
+<script src="js/core/config.js"></script>
+<script src="js/core/util.js"></script>
+<script src="js/core/armazenamento.js"></script>
+<script src="js/core/consulta.js"></script>
+<script src="js/io/fonte-dados.js"></script>
+<!-- dados gravados -->
+<script src="dados.js" onerror="window.__semDados=true"></script>
+<!-- interface -->
+<script src="js/ui/dom.js"></script>
+<script src="js/ui/graficos.js"></script>
+<script src="js/paginas/painel.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Importador do BI</title>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/componentes.css">
+<link rel="stylesheet" href="assets/css/importador.css">
+<script src="js/ui/tema.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Importador do BI</h1>
+      <p class="sub">Lê o BI exportado do sistema e guarda apenas totais por dia. O arquivo do BI é lido neste computador: nenhum dado de paciente é gravado nem enviado.</p>
+      <p class="sub" id="modo" style="margin-top:6px">Carregando o histórico…</p>
+    </div>
+    <div class="lado no-print">
+      <button id="btn-tema" class="btn-tema" type="button"></button>
+    </div>
+  </header>
+
+  <section class="card" id="sec-hist">
+    <div class="row">
+      <div>
+        <h2>Histórico gravado</h2>
+        <p class="sub" id="hist-info">Procurando dados.js nesta pasta…</p>
+      </div>
+      <div class="no-print acoes">
+        <button id="btn-baixar" title="Baixa uma cópia do histórico atual (dados.js)">Baixar dados.js</button>
+        <label class="btn" for="f-hist" id="lbl-hist">Carregar dados.js…</label>
+        <input id="f-hist" type="file" accept=".js" hidden>
+      </div>
+    </div>
+    <div id="hist-lista"></div>
+    <div id="hist-msg"></div>
+    <div id="hist-sujo" class="msg-warn" hidden>
+      Há alterações ainda não salvas no histórico.
+      <button class="primary" id="btn-salvar-hist" style="margin-left:8px">Salvar dados.js</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Importar o BI do mês</h2>
+    <p class="sub">Escolha o arquivo exportado do sistema (relatório "Atendimentos Consolidados por Período") em .xlsx, .xls ou .csv. Se o período se sobrepuser a um já gravado, ele é substituído.</p>
+    <div class="drop" id="drop">
+      <p style="margin:0 0 10px">Arraste o arquivo para cá ou</p>
+      <label class="btn" for="f-bi">Escolher arquivo…</label>
+      <input id="f-bi" type="file" hidden>
+    </div>
+    <div id="status"></div>
+  </section>
+
+  <section class="card" id="sec-previa" hidden>
+    <h2>Prévia do que será gravado</h2>
+    <p class="sub" id="previa-info"></p>
+    <h3 style="margin-top:12px">Conferência de duplicados (código de atendimento)</h3>
+    <div id="previa-conferencia"></div>
+    <div class="kpis" id="previa-kpis" style="margin-top:12px"></div>
+    <div class="grid">
+      <div class="card"><h3>Classificação de risco</h3><table id="previa-prio"></table></div>
+      <div class="card"><h3>Tempos médios</h3><table id="previa-tempos"></table></div>
+    </div>
+    <h3 style="margin-top:16px">Como os números foram calculados neste arquivo</h3>
+    <div id="previa-notas"></div>
+    <div id="previa-aviso"></div>
+    <div class="row no-print" style="margin-top:16px">
+      <span class="muted">Será gravado somente o total por dia. Nome, endereço e nascimento não são guardados; do código do atendimento fica só uma impressão digital, usada para barrar duplicados.</span>
+      <span class="acoes">
+        <button id="btn-cancelar">Cancelar</button>
+        <button class="primary" id="btn-gravar">Gravar e salvar dados.js</button>
+      </span>
+    </div>
+    <div id="resultado"></div>
+  </section>
+
+  <section class="card no-print" id="sec-copias" hidden>
+    <details id="det-copias">
+      <summary><b>Cópias de segurança (últimos 7 dias)</b> · antes de cada gravação o histórico anterior é guardado</summary>
+      <div id="copias-lista" style="margin-top:8px"></div>
+    </details>
+  </section>
+
+  <p class="sub" style="margin-top:20px" id="rodape"></p>
+</div>
+
+<!-- bibliotecas -->
+<script src="assets/vendor/xlsx.full.min.js"></script>
+<!-- núcleo (sem DOM; também roda no Node para testes) -->
+<script src="js/core/config.js"></script>
+<script src="js/core/util.js"></script>
+<script src="js/core/validador.js"></script>
+<script src="js/core/notas.js"></script>
+<script src="js/core/parser.js"></script>
+<script src="js/core/armazenamento.js"></script>
+<script src="js/core/consulta.js"></script>
+<!-- entrada/saída -->
+<script src="js/io/planilha.js"></script>
+<script src="js/io/fonte-dados.js"></script>
+<!-- dados gravados -->
+<script src="dados.js" onerror="window.__semDados=true"></script>
+<!-- interface -->
+<script src="js/ui/dom.js"></script>
+<script src="js/paginas/importador.js"></script>
+</body>
+</html>
