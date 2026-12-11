@@ -1,10 +1,9 @@
-/* UPA.tema - tema claro/escuro.
- * Carregado no <head> (antes do CSS ser aplicado à página) para não "piscar" no tema errado.
+/* Tema claro/escuro. Script comum (não é módulo) de propósito:
+ * carregado no <head> (antes do CSS ser aplicado à página) para não "piscar" no tema errado.
  * Sem escolha salva, segue o tema do sistema; o botão #btn-tema grava a escolha neste navegador.
  * A cada troca dispara o evento 'upa:tema' na window (o painel redesenha os gráficos). */
 (function (root) {
   'use strict';
-  var UPA = root.UPA = root.UPA || {};
   var CHAVE = 'upa-tema', html = document.documentElement;
   var mq = root.matchMedia ? root.matchMedia('(prefers-color-scheme: dark)') : null;
   var imprimindo = false;
@@ -46,5 +45,4 @@
     b.addEventListener('click', alternar);
   });
 
-  UPA.tema = { atual: atual, alternar: alternar };
 })(window);

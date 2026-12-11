@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/componentes.css">
 <link rel="stylesheet" href="assets/css/painel.css">
-<script src="js/ui/tema.js"></script>
+<script src="assets/js/tema.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -31,19 +31,9 @@
   <div id="conteudo"></div>
 </div>
 
-<!-- bibliotecas -->
+<!-- biblioteca de gráficos (script comum: define o global Chart) -->
 <script src="assets/vendor/chart.umd.min.js"></script>
-<!-- núcleo -->
-<script src="js/core/config.js"></script>
-<script src="js/core/util.js"></script>
-<script src="js/core/armazenamento.js"></script>
-<script src="js/core/consulta.js"></script>
-<script src="js/io/fonte-dados.js"></script>
-<!-- dados gravados -->
-<script src="dados.js" onerror="window.__semDados=true"></script>
-<!-- interface -->
-<script src="js/ui/dom.js"></script>
-<script src="js/ui/graficos.js"></script>
-<script src="js/paginas/painel.js"></script>
+<!-- página: o resto vem por import -->
+<script type="module" src="src/paginas/painel.js"></script>
 </body>
 </html>

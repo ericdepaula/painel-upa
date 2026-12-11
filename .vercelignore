@@ -2,12 +2,14 @@
 tests/
 docs/
 .superpowers/
-scripts/
 node_modules/
+README.md
 LEIA-ME.txt
 _original/
 *.xlsx
 *.xls
 *.csv
-# O histórico agora fica no Vercel Blob (api/); o dados.js é só para uso local
+*.json.bak
+# Arquivos de dados locais nunca vão para o site (o histórico fica no Vercel Blob)
 dados.js
+historico-upa-*.json

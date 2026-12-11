@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/componentes.css">
 <link rel="stylesheet" href="assets/css/importador.css">
-<script src="js/ui/tema.js"></script>
+<script src="assets/js/tema.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -26,20 +26,16 @@
     <div class="row">
       <div>
         <h2>Histórico gravado</h2>
-        <p class="sub" id="hist-info">Procurando dados.js nesta pasta…</p>
+        <p class="sub" id="hist-info">Carregando o histórico…</p>
       </div>
       <div class="no-print acoes">
-        <button id="btn-baixar" title="Baixa uma cópia do histórico atual (dados.js)">Baixar dados.js</button>
-        <label class="btn" for="f-hist" id="lbl-hist">Carregar dados.js…</label>
-        <input id="f-hist" type="file" accept=".js" hidden>
+        <button id="btn-baixar" title="Baixa uma cópia do histórico atual para este computador (.json)">Baixar histórico</button>
+        <label class="btn" for="f-hist" id="lbl-hist" title="Substitui o histórico do site por um backup baixado antes (.json, ou dados.js antigo)">Abrir arquivo…</label>
+        <input id="f-hist" type="file" accept=".json,.js" hidden>
       </div>
     </div>
     <div id="hist-lista"></div>
     <div id="hist-msg"></div>
-    <div id="hist-sujo" class="msg-warn" hidden>
-      Há alterações ainda não salvas no histórico.
-      <button class="primary" id="btn-salvar-hist" style="margin-left:8px">Salvar dados.js</button>
-    </div>
   </section>
 
   <section class="card">
@@ -70,7 +66,7 @@
       <span class="muted">Será gravado somente o total por dia. Nome, endereço e nascimento não são guardados; do código do atendimento fica só uma impressão digital, usada para barrar duplicados.</span>
       <span class="acoes">
         <button id="btn-cancelar">Cancelar</button>
-        <button class="primary" id="btn-gravar">Gravar e salvar dados.js</button>
+        <button class="primary" id="btn-gravar">Gravar no site</button>
       </span>
     </div>
     <div id="resultado"></div>
@@ -86,23 +82,9 @@
   <p class="sub" style="margin-top:20px" id="rodape"></p>
 </div>
 
-<!-- bibliotecas -->
+<!-- biblioteca de planilhas (script comum: define o global XLSX) -->
 <script src="assets/vendor/xlsx.full.min.js"></script>
-<!-- núcleo (sem DOM; também roda no Node para testes) -->
-<script src="js/core/config.js"></script>
-<script src="js/core/util.js"></script>
-<script src="js/core/validador.js"></script>
-<script src="js/core/notas.js"></script>
-<script src="js/core/parser.js"></script>
-<script src="js/core/armazenamento.js"></script>
-<script src="js/core/consulta.js"></script>
-<!-- entrada/saída -->
-<script src="js/io/planilha.js"></script>
-<script src="js/io/fonte-dados.js"></script>
-<!-- dados gravados -->
-<script src="dados.js" onerror="window.__semDados=true"></script>
-<!-- interface -->
-<script src="js/ui/dom.js"></script>
-<script src="js/paginas/importador.js"></script>
+<!-- página: o resto vem por import -->
+<script type="module" src="src/paginas/importador.js"></script>
 </body>
 </html>

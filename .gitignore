@@ -6,6 +6,10 @@ _original/
 
 # Dados de atendimento: não vão para o GitHub
 dados.js
+historico-upa-*.json
 *.xlsx
 *.xls
 *.csv
+
+# gerado por tests/visual/gerar-dados-ficticios.js
+tests/visual/dados-ficticios.json
