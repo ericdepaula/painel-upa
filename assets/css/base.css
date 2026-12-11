@@ -9,7 +9,9 @@
   --marca-azul: #6d9bb1; --marca-verde: #abcf84; --marca-escuro: #434f55; --marca-cinza: #778085;
   --bg: #eef1f2; --surface: #ffffff; --text: #2a3236; --text2: #5f6a70; --titulo: #434f55; --line: #dde2e4; --grid: #edf0f1;
   --accent: #4f8199; --accent-ink: #ffffff;               /* azul da marca escurecido: contraste para texto e botões */
-  --faixa: #434f55; --faixa-ink: #ffffff; --faixa-ink2: #c7d1d5; --faixa-linha: rgba(255,255,255,.16); --faixa-num: #abcf84;
+  /* faixa do topo no tema claro: fundo branco com o logo colorido (versão preferencial do manual) */
+  --faixa: #ffffff; --faixa-ink: #434f55; --faixa-ink2: #5f6a70; --faixa-linha: #e3e7e9; --faixa-num: #4f8199;
+  --faixa-btn: #d3d9dc; --faixa-hover: #4f8199; --faixa-trama: none; --faixa-trama-op: .11;
   --series-1: #6d9bb1; --series-2: #abcf84; --series-3: #d9bd5d; --series-4: #434f55;
   --info-bg: #e7f0f4; --info-ink: #2f5d72; --warn-bg: #fbf3dc; --warn-ink: #7a5d0c; --rule-bg: #f0f2f3; --rule-ink: #3d474c;
   --ok-bg: #eef6e5; --ok-ink: #3f6420; --bad-bg: #fdeaea; --bad-ink: #9b1c1c;
@@ -19,7 +21,9 @@
   color-scheme: dark;
   --bg: #1b2124; --surface: #242c30; --text: #e9edef; --text2: #a9b4b9; --titulo: #dfe6e9; --line: #343e43; --grid: #2e373b;
   --accent: #8cb7ca; --accent-ink: #14191b;
-  --faixa: #2f393e; --faixa-ink: #ffffff; --faixa-ink2: #b7c3c8; --faixa-linha: rgba(255,255,255,.12); --faixa-num: #abcf84;
+  /* faixa do topo no tema escuro: Pantone 445 C com o logo monocromático claro (como no manual) */
+  --faixa: #434f55; --faixa-ink: #ffffff; --faixa-ink2: #c7d1d5; --faixa-linha: rgba(255,255,255,.16); --faixa-num: #abcf84;
+  --faixa-btn: rgba(255,255,255,.35); --faixa-hover: #abcf84; --faixa-trama: brightness(2.2); --faixa-trama-op: .16;
   --series-1: #84b2c7; --series-2: #abcf84; --series-3: #d9bd5d; --series-4: #a0c1d2;   /* escuro da marca some no fundo escuro: azul claro 551 C */
   --info-bg: #1d3340; --info-ink: #b4d3e1; --warn-bg: #3a3014; --warn-ink: #ecd38f; --rule-bg: #2a3337; --rule-ink: #cdd6da;
   --ok-bg: #1f3317; --ok-ink: #c3e2a3; --bad-bg: #3b1818; --bad-ink: #f4b3b3;
@@ -40,11 +44,11 @@ h3 { font-size: 14px; margin: 0 0 6px; font-weight: 600; color: var(--titulo); }
 /* layout */
 .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 56px; }
 
-/* faixa escura (Pantone 445 C) com o título, o logo e os números principais.
- * A trama da marca aparece bem de leve no fundo, à direita. */
-.faixa { background: var(--faixa); color: var(--faixa-ink); position: relative; overflow: hidden; }
+/* faixa do topo com o título, o logo e os números principais: branca no tema claro (logo colorido),
+ * Pantone 445 C no escuro (logo monocromático claro). A trama da marca aparece bem de leve à direita. */
+.faixa { background: var(--faixa); color: var(--faixa-ink); position: relative; overflow: hidden; border-bottom: 1px solid var(--faixa-linha); }
 .faixa::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 60%; pointer-events: none;
-  background: url(../img/insaude-trama.png) right top / auto 120% no-repeat; filter: brightness(2.2); opacity: .16;
+  background: url(../img/insaude-trama.png) right top / auto 120% no-repeat; filter: var(--faixa-trama); opacity: var(--faixa-trama-op);
   /* some antes do logo: a área de proteção da marca não pode ter nada por trás */
   -webkit-mask-image: linear-gradient(to left, transparent 0, transparent 300px, #000 480px);
           mask-image: linear-gradient(to left, transparent 0, transparent 300px, #000 480px); }
@@ -54,14 +58,16 @@ h3 { font-size: 14px; margin: 0 0 6px; font-weight: 600; color: var(--titulo); }
 .faixa h1 { color: var(--faixa-ink); font-size: 22px; }
 .faixa h1 .barra { color: var(--marca-verde); font-weight: 400; margin: 0 6px; }
 .faixa .sub { color: var(--faixa-ink2); }
-.faixa button { background: transparent; color: var(--faixa-ink); border-color: rgba(255,255,255,.35); }
-.faixa button:hover { border-color: var(--marca-verde); color: var(--marca-verde); }
+.faixa button { background: transparent; color: var(--faixa-ink); border-color: var(--faixa-btn); }
+.faixa button:hover { border-color: var(--faixa-hover); color: var(--faixa-hover); }
 
-/* logo da InSaúde no fim da faixa, sem fundo: sobre o 445 C o Manual da Marca usa a versão monocromática
- * em azul claro (551 C), com o vão entre o "i" e o "N". No papel (fundo branco) volta a versão colorida. */
+/* logo da InSaúde no fim da faixa, sem fundo, como no Manual da Marca: a versão colorida sobre fundo claro
+ * (tema claro e papel) e a monocromática em azul claro (551 C) sobre o 445 C (tema escuro). */
 .faixa-marca { display: flex; align-items: center; gap: 18px; flex: none; }
-.logo-faixa { height: 54px; width: auto; display: block; }
-.logo-papel { display: none; height: 46px; width: auto; }
+.logo-faixa { display: none; height: 54px; width: auto; }
+.logo-papel { display: block; height: 50px; width: auto; }
+:root[data-tema="escuro"] .logo-faixa { display: block; }
+:root[data-tema="escuro"] .logo-papel { display: none; }
 .faixa-topo { flex-wrap: nowrap; }          /* o selo fica sempre no fim da linha; o texto quebra antes dele */
 .faixa-topo > div:first-child { flex: 1 1 auto; }
 
@@ -90,11 +96,12 @@ h3 { font-size: 14px; margin: 0 0 6px; font-weight: 600; color: var(--titulo); }
   h2 { font-size: 15px; }
   .faixa-in { padding: 12px 10px 14px; }
   .faixa h1 { font-size: 18px; }
-  .faixa::before { width: 100%; opacity: .07; -webkit-mask-image: none; mask-image: none; top: 70px; }   /* celular: só abaixo da linha do logo */
+  .faixa::before { width: 100%; opacity: calc(var(--faixa-trama-op) * .45); -webkit-mask-image: none; mask-image: none; top: 70px; }   /* celular: só abaixo da linha do logo */
   /* celular: selo e botão de tema numa linha em cima; título embaixo */
   .faixa-topo { flex-direction: column; align-items: stretch; gap: 12px; }
   .faixa-marca { order: -1; justify-content: space-between; flex-direction: row-reverse; }
   .logo-faixa { height: 40px; }
+  .logo-papel { height: 38px; }
   .btn-tema { padding: 7px 11px; }
   .btn-tema .rotulo { display: none; }
   .barra-filtros { padding: 10px 12px; margin-bottom: 10px; }
@@ -113,8 +120,8 @@ h3 { font-size: 14px; margin: 0 0 6px; font-weight: 600; color: var(--titulo); }
   /* o navegador não imprime fundos por padrão: a faixa escura vira texto escuro sobre o papel */
   .faixa { background: #fff !important; color: #2a3236; border-bottom: 2px solid var(--marca-verde); }
   .faixa::before { display: none; }
-  .logo-faixa { display: none; }
-  .logo-papel { display: block; }
+  .logo-faixa { display: none !important; }
+  .logo-papel { display: block !important; }
   .faixa-in { padding: 10px 0 4px; }
   .faixa h1 { color: #434f55; }
   .faixa .sub { color: #5f6a70; }
