@@ -2,7 +2,7 @@
 /* Paleta do Manual da Marca InSaúde (OS gestora da UPA):
  *   azul    Pantone 7696 C  #6d9bb1      verde  Pantone 359 C  #abcf84
  *   escuro  Pantone 445 C   #434f55      cinza  Pantone 430 C  #778085     cinza claro  Cool Gray 5C  #abafb1
- *   apoio (sub-marcas)  dourado 7751 C #d9bd5d · azul claro 551 C #a0c1d2
+ * Só a marca principal (páginas 1 a 9 do manual); as cores das sub-marcas /Educação e /Social não são usadas.
  * As cores da classificação de risco NÃO vêm daqui: são as do protocolo (PRIO_COR em src/dominio/config.js). */
 :root {
   color-scheme: light;
@@ -12,7 +12,7 @@
   /* faixa do topo no tema claro: fundo branco com o logo colorido (versão preferencial do manual) */
   --faixa: #ffffff; --faixa-ink: #434f55; --faixa-ink2: #5f6a70; --faixa-linha: #e3e7e9; --faixa-num: #4f8199;
   --faixa-btn: #d3d9dc; --faixa-hover: #4f8199; --faixa-trama: none; --faixa-trama-op: .11;
-  --series-1: #6d9bb1; --series-2: #abcf84; --series-3: #d9bd5d; --series-4: #434f55;
+  --series-1: #6d9bb1; --series-2: #abcf84; --series-3: #778085; --series-4: #434f55;
   --info-bg: #e7f0f4; --info-ink: #2f5d72; --warn-bg: #fbf3dc; --warn-ink: #7a5d0c; --rule-bg: #f0f2f3; --rule-ink: #3d474c;
   --ok-bg: #eef6e5; --ok-ink: #3f6420; --bad-bg: #fdeaea; --bad-ink: #9b1c1c;
 }
@@ -21,10 +21,10 @@
   color-scheme: dark;
   --bg: #1b2124; --surface: #242c30; --text: #e9edef; --text2: #a9b4b9; --titulo: #dfe6e9; --line: #343e43; --grid: #2e373b;
   --accent: #8cb7ca; --accent-ink: #14191b;
-  /* faixa do topo no tema escuro: Pantone 445 C com o logo monocromático claro (como no manual) */
+  /* faixa do topo no tema escuro: Pantone 445 C com o logo todo branco (como no manual) */
   --faixa: #434f55; --faixa-ink: #ffffff; --faixa-ink2: #c7d1d5; --faixa-linha: rgba(255,255,255,.16); --faixa-num: #abcf84;
   --faixa-btn: rgba(255,255,255,.35); --faixa-hover: #abcf84; --faixa-trama: brightness(2.2); --faixa-trama-op: .16;
-  --series-1: #84b2c7; --series-2: #abcf84; --series-3: #d9bd5d; --series-4: #a0c1d2;   /* escuro da marca some no fundo escuro: azul claro 551 C */
+  --series-1: #84b2c7; --series-2: #abcf84; --series-3: #abafb1; --series-4: #d3d9dc;   /* cinzas da marca clareados: o 430 C e o 445 C somem no fundo escuro */
   --info-bg: #1d3340; --info-ink: #b4d3e1; --warn-bg: #3a3014; --warn-ink: #ecd38f; --rule-bg: #2a3337; --rule-ink: #cdd6da;
   --ok-bg: #1f3317; --ok-ink: #c3e2a3; --bad-bg: #3b1818; --bad-ink: #f4b3b3;
 }
@@ -62,7 +62,7 @@ h3 { font-size: 14px; margin: 0 0 6px; font-weight: 600; color: var(--titulo); }
 .faixa button:hover { border-color: var(--faixa-hover); color: var(--faixa-hover); }
 
 /* logo da InSaúde no fim da faixa, sem fundo, como no Manual da Marca: a versão colorida sobre fundo claro
- * (tema claro e papel) e a monocromática em azul claro (551 C) sobre o 445 C (tema escuro). */
+ * (tema claro e papel) e a monocromática branca sobre o 445 C (tema escuro). */
 .faixa-marca { display: flex; align-items: center; gap: 18px; flex: none; }
 .logo-faixa { display: none; height: 54px; width: auto; }
 .logo-papel { display: block; height: 50px; width: auto; }
