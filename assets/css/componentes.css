@@ -78,7 +78,9 @@ details table tbody, .card > table:not(.empilha) tbody { display: table; width: 
   select, input[type=date] { font-size: 16px; padding: 8px 10px; width: 100%; }
   .controls { gap: 8px; }
   .controls label.f { flex: 1 1 140px; }
-  .controls button { flex: 1 1 100%; }
+  /* botões (Imprimir, Exportar) dividem uma linha só deles; o seletor de período fica na linha de cima */
+  .controls button { flex: 1 1 calc(50% - 4px); }
+  #controles > label.f:first-child { flex-basis: 100%; }
 
   .note { padding: 8px 10px; font-size: 13px; gap: 8px; }
   th, td { padding: 6px 6px; }

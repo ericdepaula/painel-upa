@@ -5,6 +5,8 @@ import * as Q from '../dominio/consulta.js';
 import * as ui from '../interface/dom.js';
 import * as G from '../interface/graficos.js';
 import { iniciar } from '../dados/api.js';
+import { gerarXlsx } from '../dados/planilha.js';
+import * as exportacao from '../dominio/exportacao.js';
 
 const { $, esc, nf, pct, br } = ui;
 
@@ -90,6 +92,36 @@ sel.onchange = function () {
 $('d-ini').onchange = function () { estado.ini = this.value || primeiro; render(); };
 $('d-fim').onchange = function () { estado.fim = this.value || ultimo; render(); };
 $('btn-print').onclick = function () { window.print(); };
+
+/* ---------- exportar .xlsx ---------- */
+/* a biblioteca de planilhas é grande (~900 KB): só é baixada no primeiro clique */
+var carregandoXlsx = null;
+function carregarXlsx() {
+  if (globalThis.XLSX) return Promise.resolve();
+  return carregandoXlsx || (carregandoXlsx = new Promise(function (ok, falha) {
+    var s = document.createElement('script');
+    s.src = 'assets/vendor/xlsx.full.min.js';
+    s.onload = ok;
+    s.onerror = function () { carregandoXlsx = null; s.remove(); falha(new Error('sem conexão')); };
+    document.head.appendChild(s);
+  }));
+}
+$('btn-xlsx').onclick = function () {
+  var b = this, iv = intervalo();
+  if (iv[0] > iv[1]) return;
+  b.disabled = true; b.textContent = 'Gerando…';
+  carregarXlsx().then(function () {
+    var abas = exportacao.abasDoPainel({ dados: D, resumo: Q.resumoPeriodo(D, iv[0], iv[1]), grupoIdade: estado.grupoIdade, vigilancia: mesesVigilancia().lista });
+    var blob = new Blob([gerarXlsx(abas)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = exportacao.nomeArquivo(iv[0], iv[1]);
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }).catch(function (e) {
+    console.error(e);
+    alert('Não foi possível gerar a planilha. Verifique a conexão e tente de novo.');
+  }).then(function () { b.disabled = false; b.textContent = 'Exportar .xlsx'; });
+};
 
 /* ---------- seções ---------- */
 function htmlKpis(R, iv) {

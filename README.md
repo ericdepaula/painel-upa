@@ -11,7 +11,8 @@ Painel web com os atendimentos de uma Unidade de Pronto Atendimento (UPA), monta
 - **Indicadores do período:** total de atendimentos, média por dia e tempos médios de senha → classificação e de classificação → médico.
 - **Gráficos:** média de atendimentos por mês, atendimentos por dia, classificação de risco, faixa etária, sexo, especialidade, cidade de residência e os 10 CIDs mais usados. Cada gráfico também pode ser visto como tabela.
 - **Violência e saúde mental por mês:** abuso sexual, abandono e agressão contra a mulher, contra o homem e contra a criança, além dos atendimentos psiquiátricos.
-- **Filtros:** por mês, por todo o histórico ou por um período qualquer. Há também opção de impressão (ou PDF).
+- **Filtros:** por mês, por todo o histórico ou por um período qualquer. Há também opção de impressão (ou PDF, em A4).
+- **Exportar .xlsx:** baixa uma planilha do Excel com os números do período escolhido, uma aba por quadro (resumo, por dia, média mensal, classificação, faixa etária, sexo, especialidade, cidade, todos os CIDs, tempos e violência/psiquiatria).
 - **Tema claro e escuro**, com layout pensado primeiro para o celular.
 
 | Violência e saúde mental | No celular, tema escuro |
@@ -100,8 +101,8 @@ O **domínio** não toca em tela nem em rede. Por isso os mesmos arquivos rodam 
 ├── painel.html / importador.html   páginas (cada uma carrega um único módulo)
 ├── src/
 │   ├── dominio/      config (CIDs, faixas, colunas do BI) · util · parser · validador
-│   │                 · notas · historico · consulta
-│   ├── dados/        api (fala com /api) · planilha (lê o BI) · backup (.json)
+│   │                 · notas · historico · consulta · exportacao (abas do .xlsx)
+│   ├── dados/        api (fala com /api) · planilha (lê o BI e gera o .xlsx) · backup (.json)
 │   ├── interface/    dom (formatação e HTML) · graficos (Chart.js)
 │   └── paginas/      painel.js · importador.js
 ├── api/              historico · importacoes · copias  (+ _lib: serviço, repositório, Blob)

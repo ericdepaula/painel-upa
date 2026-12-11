@@ -21,6 +21,22 @@ export function lerBytes(bytes) {
   return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], OPCOES_MATRIZ);
 }
 
+/* abas [{ nome, linhas }] (src/dominio/exportacao.js) -> bytes (Uint8Array) de um .xlsx */
+export function gerarXlsx(abas) {
+  const XLSX = globalThis.XLSX;
+  if (!XLSX) throw new Error('biblioteca de planilhas (xlsx) não carregada');
+  const wb = XLSX.utils.book_new();
+  abas.forEach((a) => {
+    const ws = XLSX.utils.aoa_to_sheet(a.linhas);
+    // largura de cada coluna pelo maior texto dela (o Excel não ajusta sozinho ao abrir)
+    const larg = [];
+    a.linhas.forEach((l) => l.forEach((c, i) => { larg[i] = Math.max(larg[i] || 8, String(c ?? '').length + 2); }));
+    ws['!cols'] = larg.map((w) => ({ wch: Math.min(w, 60) }));
+    XLSX.utils.book_append_sheet(wb, ws, a.nome);
+  });
+  return new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx', compression: true }));
+}
+
 /* File (do input ou do arrastar) -> Promise<matriz> */
 export function lerArquivo(file) {
   return new Promise((resolve, reject) => {
