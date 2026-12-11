@@ -44,7 +44,10 @@ h3 { font-size: 14px; margin: 0 0 6px; font-weight: 600; color: var(--titulo); }
  * A trama da marca aparece bem de leve no fundo, à direita. */
 .faixa { background: var(--faixa); color: var(--faixa-ink); position: relative; overflow: hidden; }
 .faixa::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 60%; pointer-events: none;
-  background: url(../img/insaude-trama.png) right top / auto 120% no-repeat; filter: brightness(2.2); opacity: .16; }
+  background: url(../img/insaude-trama.png) right top / auto 120% no-repeat; filter: brightness(2.2); opacity: .16;
+  /* some antes do logo: a área de proteção da marca não pode ter nada por trás */
+  -webkit-mask-image: linear-gradient(to left, transparent 0, transparent 300px, #000 480px);
+          mask-image: linear-gradient(to left, transparent 0, transparent 300px, #000 480px); }
 .faixa-in { max-width: 1180px; margin: 0 auto; padding: 18px 16px 20px; position: relative; }
 .faixa-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .faixa-topo > * { min-width: 0; }
@@ -54,13 +57,13 @@ h3 { font-size: 14px; margin: 0 0 6px; font-weight: 600; color: var(--titulo); }
 .faixa button { background: transparent; color: var(--faixa-ink); border-color: rgba(255,255,255,.35); }
 .faixa button:hover { border-color: var(--marca-verde); color: var(--marca-verde); }
 
-/* logo da InSaúde no fim da faixa: a versão colorida pede fundo claro (Manual da Marca),
- * por isso vai num selo branco; o respiro em volta é a área de proteção do logo */
-.faixa-marca { display: flex; align-items: center; gap: 12px; flex: none; }
+/* logo da InSaúde no fim da faixa, sem fundo: sobre o 445 C o Manual da Marca usa a versão monocromática
+ * em azul claro (551 C), com o vão entre o "i" e o "N". No papel (fundo branco) volta a versão colorida. */
+.faixa-marca { display: flex; align-items: center; gap: 18px; flex: none; }
+.logo-faixa { height: 54px; width: auto; display: block; }
+.logo-papel { display: none; height: 46px; width: auto; }
 .faixa-topo { flex-wrap: nowrap; }          /* o selo fica sempre no fim da linha; o texto quebra antes dele */
 .faixa-topo > div:first-child { flex: 1 1 auto; }
-.selo { background: #fff; border-radius: 10px; padding: 9px 14px; display: inline-flex; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
-.selo img { height: 46px; width: auto; display: block; }
 
 /* barra de filtros, logo acima dos gráficos */
 .barra-filtros { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin-bottom: 14px;
@@ -87,12 +90,11 @@ h3 { font-size: 14px; margin: 0 0 6px; font-weight: 600; color: var(--titulo); }
   h2 { font-size: 15px; }
   .faixa-in { padding: 12px 10px 14px; }
   .faixa h1 { font-size: 18px; }
-  .faixa::before { width: 100%; opacity: .07; }
+  .faixa::before { width: 100%; opacity: .07; -webkit-mask-image: none; mask-image: none; top: 70px; }   /* celular: só abaixo da linha do logo */
   /* celular: selo e botão de tema numa linha em cima; título embaixo */
   .faixa-topo { flex-direction: column; align-items: stretch; gap: 12px; }
   .faixa-marca { order: -1; justify-content: space-between; flex-direction: row-reverse; }
-  .selo { padding: 7px 10px; }
-  .selo img { height: 36px; }
+  .logo-faixa { height: 40px; }
   .btn-tema { padding: 7px 11px; }
   .btn-tema .rotulo { display: none; }
   .barra-filtros { padding: 10px 12px; margin-bottom: 10px; }
@@ -111,7 +113,8 @@ h3 { font-size: 14px; margin: 0 0 6px; font-weight: 600; color: var(--titulo); }
   /* o navegador não imprime fundos por padrão: a faixa escura vira texto escuro sobre o papel */
   .faixa { background: #fff !important; color: #2a3236; border-bottom: 2px solid var(--marca-verde); }
   .faixa::before { display: none; }
-  .selo { box-shadow: none; padding: 0; }
+  .logo-faixa { display: none; }
+  .logo-papel { display: block; }
   .faixa-in { padding: 10px 0 4px; }
   .faixa h1 { color: #434f55; }
   .faixa .sub { color: #5f6a70; }
