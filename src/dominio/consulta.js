@@ -81,6 +81,12 @@ export function vigilanciaMensal(dados) {
   return Object.keys(meses).sort().map(function (k) { return meses[k]; });
 }
 
+/* recorta uma lista mensal ([{ mes: 'AAAA-MM', ... }]) entre dois meses, inclusive; null = sem limite */
+export function mesesNoIntervalo(lista, ini, fim) {
+  if (ini && fim && ini > fim) { var t = ini; ini = fim; fim = t; }
+  return lista.filter(function (m) { return (!ini || m.mes >= ini) && (!fim || m.mes <= fim); });
+}
+
 export function faixas(idadeMap, grupo) {
   var defs = config.FAIXAS_IDADE[grupo] || config.FAIXAS_IDADE.geral;
   var out = defs.map(function (d) { return { nome: d[0], n: 0 }; });

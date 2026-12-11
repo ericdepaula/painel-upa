@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { processarLinhas } from '../../src/dominio/parser.js';
 import { dadosVazios, mesclar } from '../../src/dominio/historico.js';
-import { resumoPeriodo, vigilanciaMensal, faixas, mediaMensal } from '../../src/dominio/consulta.js';
+import { resumoPeriodo, vigilanciaMensal, faixas, mediaMensal, mesesNoIntervalo } from '../../src/dominio/consulta.js';
 import { config } from '../../src/dominio/config.js';
 import { matriz } from './bi-sintetico.js';
 
@@ -36,6 +36,15 @@ test('vigilância: mês importado com a lista antiga de CIDs de violência fica 
     { dia: '2025-11-02', imp: 2, n: 1, cid: {}, viol: { homem: 1 } }        // viol sem versão = lista antiga
   ] };
   assert.deepEqual(vigilanciaMensal(d).map((m) => m.completo), [false, false]);
+});
+
+test('mesesNoIntervalo: recorta a lista mensal de "AAAA-MM" a "AAAA-MM", inclusive', () => {
+  const L = ['2026-07', '2026-08', '2026-09', '2026-10'].map((mes) => ({ mes }));
+  const meses = (ini, fim) => mesesNoIntervalo(L, ini, fim).map((m) => m.mes);
+  assert.deepEqual(meses('2026-08', '2026-09'), ['2026-08', '2026-09']);
+  assert.deepEqual(meses('2026-09', '2026-09'), ['2026-09']);
+  assert.deepEqual(meses(null, null), ['2026-07', '2026-08', '2026-09', '2026-10'], 'sem limites = tudo');
+  assert.deepEqual(meses('2026-09', '2026-08'), ['2026-08', '2026-09'], 'limites invertidos são trocados');
 });
 
 test('faixa geral: 18 e 19 anos contam como adulto', () => {

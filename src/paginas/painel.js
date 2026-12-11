@@ -9,7 +9,7 @@ import { iniciar } from '../dados/api.js';
 const { $, esc, nf, pct, br } = ui;
 
 var D = null, primeiro = null, ultimo = null;   // preenchidos quando o histórico chega
-var estado = { sel: null, ini: null, fim: null, grupoIdade: 'geral' };
+var estado = { sel: null, ini: null, fim: null, grupoIdade: 'geral', vigIni: null, vigFim: null };   // vigIni/vigFim: 'AAAA-MM' (null = desde o início / até o fim)
 
 var REGRAS = [
   'O dia de cada atendimento é a data do <b>Início Médico</b>, das 00:00:00 às 23:59:59. Sem Início Médico, vale a data da senha; sem nenhuma das duas, o atendimento vai para o grupo "Sem data". Atendimentos com data fora do período do relatório contam no último (ou primeiro) dia do período, para bater com o faturamento.',
@@ -114,9 +114,31 @@ function htmlGraficos(R, cids) {
     G.cartao('Atendimentos por especialidade', '', 'c-esp', G.altura(Object.keys(R.esp).length), '', 'g-7') +
     G.cartao('Cidade de residência', 'Grupos usados nos relatórios', 'c-cidade', G.altura(6), '', 'g-5') +
     G.cartao('10 CIDs mais utilizados', 'Pelo código do CID; passe o mouse para ver a descrição', 'c-cid', G.altura(cids.length), '', 'g-7 t-2') +
-    '<div class="secao"><h2>Violência e saúde mental por mês</h2><p class="sub">Todo o histórico · atendimentos pelo CID</p><div id="vig-aviso"></div></div>' +
+    htmlSecaoVigilancia() +
     VIG.map(function (v) { return G.cartao(v.titulo, v.sub, 'c-' + v.id, 200, '', 'g-3'); }).join('') +
     '</div>';
+}
+
+/* meses da seção de violência e saúde mental: a pessoa escolhe de qual mês até qual mês ver
+ * (independente do filtro de período do topo); por padrão, todo o histórico */
+function mesesVigilancia() {
+  var todos = Q.vigilanciaMensal(D);
+  var ini = estado.vigIni || (todos.length ? todos[0].mes : null);
+  var fim = estado.vigFim || (todos.length ? todos[todos.length - 1].mes : null);
+  return { todos: todos, ini: ini, fim: fim, lista: Q.mesesNoIntervalo(todos, ini, fim) };
+}
+
+function htmlSecaoVigilancia() {
+  var V = mesesVigilancia();
+  var opcoes = function (marcado) {
+    return V.todos.map(function (m) { return '<option value="' + m.mes + '"' + (m.mes === marcado ? ' selected' : '') + '>' + nomeMes(m.mes) + '</option>'; }).join('');
+  };
+  var faixa = V.ini === V.fim ? nomeMes(V.ini) : nomeMes(V.ini) + ' a ' + nomeMes(V.fim);
+  return '<div class="secao"><h2>Violência e saúde mental por mês</h2>' +
+    '<p class="sub">' + (V.todos.length ? esc(faixa) + ' · ' : '') + 'atendimentos pelo CID</p>' +
+    (V.todos.length > 1 ? '<div class="controls vig-meses"><label class="f">De <select id="vig-ini">' + opcoes(V.ini) + '</select></label>' +
+      '<label class="f">Até <select id="vig-fim">' + opcoes(V.fim) + '</select></label></div>' : '') +
+    '<div id="vig-aviso"></div></div>';
 }
 
 function htmlTempos(R) {
@@ -188,8 +210,8 @@ function desenharGraficos(R, cids) {
   G.barra('c-cid', cids.map(function (c) { var t = nome(c[0]); return t.length > 26 ? t.slice(0, 25) + '…' : t; }),
     cids.map(function (c) { return c[1]; }), { horizontal: true, valores: true, titulos: cids.map(function (c) { return nome(c[0]); }) });
   $('t-c-cid').innerHTML = G.tabela(['CID', 'Atendimentos', '%'], cids.map(function (c) { return [esc(nome(c[0])), nf(c[1]), pct(c[1], R.total)]; }));
-  // vigilância por mês: violência só nos meses importados com o agrupamento novo (campo viol)
-  var VM = Q.vigilanciaMensal(D), vAnos = variosAnos(VM), rot = VM.map(function (m) { return mesCurto(m.mes, vAnos); });
+  // vigilância por mês, nos meses escolhidos na seção: violência só nos meses contados com a lista atual de CIDs
+  var VM = mesesVigilancia().lista, vAnos = variosAnos(VM), rot = VM.map(function (m) { return mesCurto(m.mes, vAnos); });
   var faltam = VM.filter(function (m) { return !m.completo; }).map(function (m) { return nomeMes(m.mes); });
   $('vig-aviso').innerHTML = faltam.length ? '<div class="note atencao"><span><span class="tag">Atenção</span>Os gráficos de violência ainda não têm ' +
     (faltam.length === 1 ? 'o mês de ' : 'os meses de ') + esc(faltam.join(', ')) +
@@ -217,6 +239,16 @@ function render() {
 $('conteudo').addEventListener('click', function (e) {
   var b = e.target.closest('#seg-idade button'); if (!b) return;
   estado.grupoIdade = b.getAttribute('data-g'); render();
+});
+
+// meses da seção de violência: "De" depois de "Até" puxa o outro limite junto
+$('conteudo').addEventListener('change', function (e) {
+  var id = e.target.id; if (id !== 'vig-ini' && id !== 'vig-fim') return;
+  var V = mesesVigilancia(), ini = id === 'vig-ini' ? e.target.value : V.ini, fim = id === 'vig-fim' ? e.target.value : V.fim;
+  if (ini > fim) { if (id === 'vig-ini') fim = ini; else ini = fim; }
+  estado.vigIni = ini; estado.vigFim = fim;
+  render();
+  var s = $(id); if (s) s.focus();
 });
 
 // troca de tema (botão, sistema ou impressão): os gráficos leem as cores na hora de desenhar

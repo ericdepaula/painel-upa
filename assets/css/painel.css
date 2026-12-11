@@ -10,6 +10,7 @@
 .painel-grid > .secao { grid-column: 1 / -1; margin-top: 10px; }
 .painel-grid > .secao h2 { margin: 0; }
 .painel-grid > .secao .note { margin-top: 8px; }
+.painel-grid > .secao .vig-meses { margin-top: 8px; }
 @media (min-width: 700px) {
   .painel-grid { gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; }
   /* lado a lado: o gráfico mais baixo estica até a altura do vizinho, sem sobrar branco no cartão */
