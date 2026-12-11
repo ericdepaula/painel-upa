@@ -61,6 +61,18 @@ test('exportação: cidades por mês com quantidade e %, mês sem dado e linha d
   ]);
 });
 
+test('exportação: cidades por mês com a coluna "Sem data" quando houver', () => {
+  const cid = [{ mes: '2025-11', n: 4, cidades: { SANTOS: 3, CAMPINAS: 1 }, completo: true }];
+  const a = abasDoPainel({ dados, resumo: R, grupoIdade: 'geral', vigilancia: [], cidades: cid,
+    cidadesSemData: { n: 1, cidades: { CAMPINAS: 1 } } }).find((x) => x.nome === 'Cidades por mês');
+  assert.deepEqual(a.linhas, [
+    ['Cidade', 'novembro de 2025', '%', 'Sem data', '%', 'Total', '%'],
+    ['SANTOS', 3, 75, 0, 0, 3, 60],
+    ['CAMPINAS', 1, 25, 1, 100, 2, 40],
+    ['Total', 4, 100, 1, 100, 5, 100]
+  ]);
+});
+
 test('exportação: nome do arquivo com o período', () => {
   assert.equal(nomeArquivo('2025-11-01', '2025-11-30'), 'painel-upa-2025-11-01-a-2025-11-30.xlsx');
 });

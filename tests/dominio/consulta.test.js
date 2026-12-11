@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { processarLinhas } from '../../src/dominio/parser.js';
 import { dadosVazios, mesclar } from '../../src/dominio/historico.js';
-import { resumoPeriodo, vigilanciaMensal, faixas, mediaMensal, mesesNoIntervalo, cidadesMensal, tabelaCidades } from '../../src/dominio/consulta.js';
+import { resumoPeriodo, vigilanciaMensal, faixas, mediaMensal, mesesNoIntervalo, cidadesMensal, cidadesSemData, tabelaCidades } from '../../src/dominio/consulta.js';
 import { config } from '../../src/dominio/config.js';
 import { matriz } from './bi-sintetico.js';
 
@@ -69,8 +69,33 @@ test('tabela de cidades: ordem pelo total, % no mês e no total, mês incompleto
   assert.deepEqual(T.linhas[0].porMes, [null, { n: 3, pct: 37.5 }, { n: 2, pct: 100 }]);
   assert.deepEqual(T.linhas[1].porMes, [null, { n: 4, pct: 50 }, { n: 0, pct: 0 }]);
   assert.deepEqual([T.linhas[0].n, T.linhas[0].pct], [5, 50]);                              // 5 de 10 nos meses completos
-  assert.deepEqual(T.total, { n: 10, porMes: [null, 8, 2] });
+  assert.deepEqual(T.total, { n: 10, porMes: [null, 8, 2], semData: null });
   assert.deepEqual(T.incompletos, ['2025-10']);
+});
+
+test('cidades sem data: entram quando os meses escolhidos cobrem toda a importação (como no gráfico agrupado)', () => {
+  const d = { importacoes: [
+    { id: 1, periodo: { ini: '2025-10-01', fim: '2025-10-31' }, semData: { n: 2, cidade: { SANTOS: 2 } } },                         // importação antiga
+    { id: 2, periodo: { ini: '2025-11-01', fim: '2025-11-30' }, semData: { n: 3, cidadeDet: { SANTOS: 1, BERTIOGA: 2 } } },
+    { id: 3, periodo: { ini: '2025-12-01', fim: '2026-01-15' }, semData: { n: 1, cidadeDet: { CAMPINAS: 1 } } },
+    { id: 4, periodo: { ini: '2026-02-01', fim: '2026-02-28' }, semData: { n: 0, cidadeDet: {} } }
+  ], dias: [] };
+  const L = (meses) => meses.map((mes) => ({ mes, n: 1, cidades: {}, completo: mes !== '2025-10' }));
+  assert.deepEqual(cidadesSemData(d, L(['2025-11'])), { n: 3, cidades: { SANTOS: 1, BERTIOGA: 2 } });
+  assert.deepEqual(cidadesSemData(d, L(['2025-11', '2025-12', '2026-01'])), { n: 4, cidades: { SANTOS: 1, BERTIOGA: 2, CAMPINAS: 1 } });
+  assert.equal(cidadesSemData(d, L(['2025-12'])), null, 'importação de dez a jan só entra com os dois meses');
+  assert.equal(cidadesSemData(d, L(['2025-10'])), null, 'importação antiga: sem cidade por nome');
+  assert.equal(cidadesSemData(d, L(['2026-02'])), null);
+  assert.equal(cidadesSemData(d, []), null);
+});
+
+test('tabela de cidades com sem data: coluna própria, entra no total da cidade e no total geral', () => {
+  const T = tabelaCidades([{ mes: '2025-11', n: 8, cidades: { SANTOS: 4, CAMPINAS: 4 }, completo: true }],
+    { n: 2, cidades: { SANTOS: 1, BERTIOGA: 1 } });
+  assert.deepEqual(T.linhas.map((l) => [l.cidade, l.n, l.pct, l.semData]),
+    [['SANTOS', 5, 50, { n: 1, pct: 50 }], ['CAMPINAS', 4, 40, { n: 0, pct: 0 }], ['BERTIOGA', 1, 10, { n: 1, pct: 50 }]]);
+  assert.deepEqual(T.total, { n: 10, porMes: [8], semData: 2 });
+  assert.equal(tabelaCidades([]).total.semData, null, 'sem o grupo: null');
 });
 
 test('faixa geral: 18 e 19 anos contam como adulto', () => {

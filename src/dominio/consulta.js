@@ -95,24 +95,46 @@ export function cidadesMensal(dados) {
   return Object.keys(meses).sort().map(function (k) { return meses[k]; });
 }
 
+/* atendimentos sem data (sem senha nem início médico) por cidade, nos meses escolhidos.
+ * Mesma regra do gráfico agrupado (resumoPeriodo): o grupo de uma importação só entra quando os meses
+ * escolhidos cobrem todo o período dela, e só se esses meses têm a cidade por nome (completo).
+ * lista: saída de cidadesMensal já recortada. -> { n, cidades } | null */
+export function cidadesSemData(dados, lista) {
+  if (!lista.length) return null;
+  var ini = lista[0].mes, fim = lista[lista.length - 1].mes, R = { n: 0, cidades: {} };
+  (dados.importacoes || []).forEach(function (im) {
+    var s = im.semData, p = im.periodo;
+    if (!s || !s.n || !s.cidadeDet || !p || !p.ini) return;
+    var pi = p.ini.slice(0, 7), pf = p.fim.slice(0, 7);
+    if (pi < ini || pf > fim) return;
+    if (lista.some(function (m) { return m.mes >= pi && m.mes <= pf && !m.completo; })) return;
+    R.n += s.n; somar(R.cidades, s.cidadeDet);
+  });
+  return R.n ? R : null;
+}
+
 function umaCasa(v) { return Math.round(v * 10) / 10; }
 function pctNum(v, total) { return total ? umaCasa(v / total * 100) : 0; }
 
-/* cidade x mês para o painel e a planilha. lista: saída de cidadesMensal (já recortada).
+/* cidade x mês para o painel e a planilha. lista: saída de cidadesMensal (já recortada);
+ * semData: saída de cidadesSemData (ou null), que vira uma coluna à parte e entra nos totais.
  * Meses incompletos saem como null e ficam fora do total; % de cada mês sobre o total do mês.
- * -> { linhas: [{ cidade, porMes: [{n, pct} | null], n, pct }], total: { n, porMes: [n | null] }, incompletos: ['AAAA-MM'] } */
-export function tabelaCidades(lista) {
-  var tot = {}, totalN = 0;
+ * -> { linhas: [{ cidade, porMes: [{n, pct} | null], semData: {n, pct} | null, n, pct }],
+ *      total: { n, porMes: [n | null], semData: n | null }, incompletos: ['AAAA-MM'] } */
+export function tabelaCidades(lista, semData) {
+  var tot = {}, totalN = 0, sd = semData && semData.n ? semData : null;
   lista.forEach(function (m) { if (m.completo) { somar(tot, m.cidades); totalN += m.n; } });
+  if (sd) { somar(tot, sd.cidades); totalN += sd.n; }
   var nomes = Object.keys(tot).sort(function (a, b) { return tot[b] - tot[a] || (a < b ? -1 : 1); });
   return {
     linhas: nomes.map(function (c) {
       return {
         cidade: c, n: tot[c], pct: pctNum(tot[c], totalN),
-        porMes: lista.map(function (m) { return m.completo ? { n: m.cidades[c] || 0, pct: pctNum(m.cidades[c] || 0, m.n) } : null; })
+        porMes: lista.map(function (m) { return m.completo ? { n: m.cidades[c] || 0, pct: pctNum(m.cidades[c] || 0, m.n) } : null; }),
+        semData: sd ? { n: sd.cidades[c] || 0, pct: pctNum(sd.cidades[c] || 0, sd.n) } : null
       };
     }),
-    total: { n: totalN, porMes: lista.map(function (m) { return m.completo ? m.n : null; }) },
+    total: { n: totalN, porMes: lista.map(function (m) { return m.completo ? m.n : null; }), semData: sd ? sd.n : null },
     incompletos: lista.filter(function (m) { return !m.completo; }).map(function (m) { return m.mes; })
   };
 }

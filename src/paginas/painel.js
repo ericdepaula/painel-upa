@@ -23,7 +23,7 @@ var REGRAS = [
   '<b>Violência</b> (abuso sexual, abandono e agressão): entram os atendimentos com CID de agressão <b>Y00 a Y09</b> (inclui Y07, maus-tratos), <b>R45.6</b> (violência física), <b>T74.x</b> (maus-tratos, abandono e abuso sexual), <b>Z61.4 e Z61.6</b> (abuso de criança) e, por semelhança, <b>X85 a X99</b> (demais agressões) e <b>Z04.4 e Z04.5</b> (exame após estupro ou alegada agressão). Até 12 anos conta como criança; a partir de 13, como mulher ou homem pelo sexo. Cada atendimento entra em um só grupo.',
   '<b>Psiquiatria</b>: atendimentos com CID ' + cfg.CIDS_PSIQUIATRIA.join(', ') + '.',
   '<b>Cidade de residência</b>: o gráfico de grupos junta em "Outros" as cidades fora de ' + cfg.CIDADES.filter(function (c) { return c !== 'OUTROS'; }).join(', ') +
-    '. A seção "Cidade de residência por mês" mostra cada cidade pelo nome, como veio no BI (sem acento e em maiúsculas; em branco vira "NÃO INFORMADA"); o % de cada mês é sobre o total de atendimentos do mês.'
+    '. A seção "Cidade de residência por mês" mostra cada cidade pelo nome, como veio no BI (sem acento e em maiúsculas; em branco vira "NÃO INFORMADA"); o % de cada mês é sobre o total de atendimentos do mês. Os atendimentos sem data ficam na coluna "Sem data" e entram no total quando os meses escolhidos cobrem todo o período da importação (a mesma regra do gráfico "Cidade de residência").'
 ];
 
 /* gráficos de vigilância (contagem por mês; listas de CID em src/dominio/config.js) */
@@ -116,7 +116,7 @@ $('btn-xlsx').onclick = function () {
   b.disabled = true; b.textContent = 'Gerando…';
   carregarXlsx().then(function () {
     var abas = exportacao.abasDoPainel({ dados: D, resumo: Q.resumoPeriodo(D, iv[0], iv[1]), grupoIdade: estado.grupoIdade,
-      vigilancia: mesesVigilancia().lista, cidades: mesesCidades().lista });
+      vigilancia: mesesVigilancia().lista, cidades: mesesCidades().lista, cidadesSemData: Q.cidadesSemData(D, mesesCidades().lista) });
     var blob = new Blob([gerarXlsx(abas)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = exportacao.nomeArquivo(iv[0], iv[1]);
@@ -165,6 +165,8 @@ function recorteMeses(todos, ini, fim) {
 }
 function mesesVigilancia() { return recorteMeses(Q.vigilanciaMensal(D), estado.vigIni, estado.vigFim); }
 function mesesCidades() { return recorteMeses(Q.cidadesMensal(D), estado.cidIni, estado.cidFim); }
+/* tabela cidade x mês dos meses escolhidos, com os atendimentos sem data (mesma regra do gráfico agrupado) */
+function tabelaCidades(lista) { return Q.tabelaCidades(lista, Q.cidadesSemData(D, lista)); }
 
 /* título, subtítulo e seletores "De / Até" de uma seção mês a mês; prefixo dá os ids (vig-ini, cid-fim...) */
 function htmlSecaoMeses(V, prefixo, titulo, sub) {
@@ -184,7 +186,7 @@ function htmlSecaoVigilancia() {
 
 /* cidade de residência por extenso (sem o grupo OUTROS), mês a mês */
 function htmlSecaoCidades() {
-  var T = Q.tabelaCidades(mesesCidades().lista);
+  var T = tabelaCidades(mesesCidades().lista);
   return htmlSecaoMeses(mesesCidades(), 'cid', 'Cidade de residência por mês', 'cada cidade pelo nome, como veio no BI, sem o grupo "Outros"') +
     (T.linhas.length ? G.cartao('Atendimentos por cidade', 'Total dos meses escolhidos · % sobre todos os atendimentos', 'c-cidades', G.altura(T.linhas.length), '', 'g-5 p-2') +
       '<div class="card g-7 t-2 p-2"><h3>Cidades mês a mês</h3><p class="sub">Atendimentos e % sobre o total de cada mês</p><div id="t-cidades-mes"></div></div>' : '');
@@ -275,7 +277,7 @@ function desenharGraficos(R, cids) {
 
 /* cidades por extenso: gráfico do total dos meses escolhidos e tabela cidade x mês */
 function desenharCidades() {
-  var CM = mesesCidades().lista, T = Q.tabelaCidades(CM);
+  var CM = mesesCidades().lista, T = tabelaCidades(CM), comSem = T.total.semData !== null;
   var faltam = T.incompletos.map(nomeMes);
   $('cid-aviso').innerHTML = faltam.length ? '<div class="note atencao"><span><span class="tag">Atenção</span>' +
     (faltam.length === 1 ? 'O mês de ' : 'Os meses de ') + esc(faltam.join(', ')) + (faltam.length === 1 ? ' foi importado' : ' foram importados') +
@@ -287,13 +289,16 @@ function desenharCidades() {
   var cel = function (n, p) { return nf(n) + '<span class="pct">' + p + '</span>'; };
   var semDado = '<span class="muted">sem dado</span>';
   var h = '<div class="tabela-rola"><table class="tab-cidades"><tr><th>Cidade</th>' +
-    CM.map(function (m) { return '<th class="num">' + esc(mesCurto(m.mes, variosAnos(CM))) + '</th>'; }).join('') + '<th class="num">Total</th></tr>';
+    CM.map(function (m) { return '<th class="num">' + esc(mesCurto(m.mes, variosAnos(CM))) + '</th>'; }).join('') +
+    (comSem ? '<th class="num" title="Atendimentos sem data da senha nem Início Médico">Sem data</th>' : '') + '<th class="num">Total</th></tr>';
   T.linhas.forEach(function (l) {
     h += '<tr><td>' + esc(l.cidade) + '</td>' +
       l.porMes.map(function (c) { return '<td class="num">' + (c ? cel(c.n, nf(c.pct, 1) + '%') : semDado) + '</td>'; }).join('') +
+      (comSem ? '<td class="num">' + cel(l.semData.n, nf(l.semData.pct, 1) + '%') + '</td>' : '') +
       '<td class="num"><b>' + cel(l.n, nf(l.pct, 1) + '%') + '</b></td></tr>';
   });
   h += '<tr class="total"><td>Total</td>' + T.total.porMes.map(function (n) { return '<td class="num">' + (n === null ? semDado : nf(n)) + '</td>'; }).join('') +
+    (comSem ? '<td class="num">' + nf(T.total.semData) + '</td>' : '') +
     '<td class="num">' + nf(T.total.n) + '</td></tr></table></div>';
   $('t-cidades-mes').innerHTML = h;
 }

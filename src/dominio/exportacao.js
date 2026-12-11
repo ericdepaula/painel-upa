@@ -17,7 +17,7 @@ function contagem(titulo, pares, total) {
   return [[titulo, 'Atendimentos', '%']].concat(pares.map(function (p) { return [p[0], p[1], pct(p[1], total)]; }));
 }
 
-/* o: { dados, resumo (consulta.resumoPeriodo), grupoIdade ('geral' | 'cid'), vigilancia e cidades (meses já recortados) }
+/* o: { dados, resumo (consulta.resumoPeriodo), grupoIdade ('geral' | 'cid'), vigilancia e cidades (meses já recortados), cidadesSemData (consulta.cidadesSemData) }
  * -> [{ nome, linhas: [[célula, ...], ...] }] */
 export function abasDoPainel(o) {
   var D = o.dados, R = o.resumo, cidDesc = D.cidDesc || {};
@@ -42,16 +42,20 @@ export function abasDoPainel(o) {
   aba('Especialidade', contagem('Especialidade', ordenar(R.esp), R.total));
   aba('Cidade', contagem('Cidade', config.CIDADES.filter(function (c) { return R.cidade[c]; }).map(function (c) { return [c, R.cidade[c]]; }), R.total));
   // cidades por extenso, mês a mês (meses importados antes do campo saem como "sem dado")
-  var lc = o.cidades || [], T = tabelaCidades(lc);
+  // e, se houver, a coluna dos atendimentos sem data (mesma regra do gráfico agrupado)
+  var lc = o.cidades || [], T = tabelaCidades(lc, o.cidadesSemData);
   var cabC = ['Cidade'];
   lc.forEach(function (m) { cabC.push(nomeMes(m.mes), '%'); });
+  if (T.total.semData !== null) cabC.push('Sem data', '%');
   var linhasC = T.linhas.map(function (l) {
     var r = [l.cidade];
     l.porMes.forEach(function (c) { if (c) r.push(c.n, c.pct); else r.push('sem dado', ''); });
+    if (l.semData) r.push(l.semData.n, l.semData.pct);
     return r.concat([l.n, l.pct]);
   });
   var totC = ['Total'];
   T.total.porMes.forEach(function (n) { if (n === null) totC.push('sem dado', ''); else totC.push(n, 100); });
+  if (T.total.semData !== null) totC.push(T.total.semData, 100);
   aba('Cidades por mês', [cabC.concat(['Total', '%'])].concat(linhasC, [totC.concat([T.total.n, T.total.n ? 100 : 0])]));
   aba('CIDs', [['CID', 'Descrição', 'Atendimentos', '%']].concat(
     ordenar(R.cid).map(function (c) { return [c[0], cidDesc[c[0]] || '', c[1], pct(c[1], R.total)]; })));
