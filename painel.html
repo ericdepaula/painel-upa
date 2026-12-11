@@ -10,25 +10,37 @@
 <script src="assets/js/tema.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div>
-      <h1>Painel de atendimentos – UPA ZNO</h1>
-      <p class="sub" id="atualizado">&nbsp;</p>
-    </div>
-    <div class="lado no-print">
-      <div class="controls" id="controles" hidden>
-        <label class="f">Período
-          <select id="sel-periodo"></select>
-        </label>
-        <label class="f" id="lbl-ini" hidden>De <input type="date" id="d-ini"></label>
-        <label class="f" id="lbl-fim" hidden>Até <input type="date" id="d-fim"></label>
-        <button id="btn-print" title="Imprimir ou salvar em PDF">Imprimir</button>
-        <button id="btn-xlsx" title="Baixar os números do período escolhido numa planilha do Excel">Exportar .xlsx</button>
+<header class="marca">
+  <div class="marca-in">
+    <img class="marca-logo" src="assets/img/insaude-logo.png" alt="InSaúde – Instituto Nacional de Pesquisa e Gestão">
+    <img class="marca-trama" src="assets/img/insaude-trama.png" alt="" aria-hidden="true">
+  </div>
+</header>
+<div class="faixa">
+  <div class="faixa-in">
+    <div class="faixa-topo">
+      <div>
+        <h1>Painel de atendimentos<span class="barra">/</span>UPA ZNO</h1>
+        <p class="sub" id="atualizado">&nbsp;</p>
       </div>
-      <button id="btn-tema" class="btn-tema" type="button"></button>
+      <div class="lado no-print">
+        <div class="controls" id="controles" hidden>
+          <label class="f">Período
+            <select id="sel-periodo"></select>
+          </label>
+          <label class="f" id="lbl-ini" hidden>De <input type="date" id="d-ini"></label>
+          <label class="f" id="lbl-fim" hidden>Até <input type="date" id="d-fim"></label>
+          <button id="btn-print" title="Imprimir ou salvar em PDF">Imprimir</button>
+          <button id="btn-xlsx" title="Baixar os números do período escolhido numa planilha do Excel">Exportar .xlsx</button>
+        </div>
+        <button id="btn-tema" class="btn-tema" type="button"></button>
+      </div>
     </div>
-  </header>
+    <!-- números principais do período (preenchidos por src/paginas/painel.js) -->
+    <div class="kpis" id="faixa-kpis"></div>
+  </div>
+</div>
+<div class="wrap">
   <div id="conteudo"></div>
 </div>
 

@@ -38,7 +38,8 @@ function mesCurto(ym, comAno) {
 }
 function variosAnos(lista) { return lista.length > 0 && lista[0].mes.slice(0, 4) !== lista[lista.length - 1].mes.slice(0, 4); }
 
-function cartao(html) { $('conteudo').innerHTML = '<div class="card empty">' + html + '</div>'; }
+/* mensagem no lugar do conteúdo (carregando, erro, período vazio); sem números na faixa */
+function cartao(html) { $('faixa-kpis').innerHTML = ''; $('conteudo').innerHTML = '<div class="card empty">' + html + '</div>'; }
 
 /* ---------- períodos disponíveis ---------- */
 function ultimoDia(ym) { var p = ym.split('-'); return ym + '-' + String(new Date(+p[0], +p[1], 0).getDate()).padStart(2, '0'); }
@@ -126,11 +127,10 @@ $('btn-xlsx').onclick = function () {
 /* ---------- seções ---------- */
 function htmlKpis(R, iv) {
   var cmSV = util.mediaSeg(R.cmSemVermelho);
-  return '<div class="kpis">' +
-    ui.kpi('Atendimentos', nf(R.total), br(iv[0]) + ' a ' + br(iv[1]) + (R.nSemData ? ' · inclui ' + nf(R.nSemData) + ' sem data' : '')) +
+  return ui.kpi('Atendimentos', nf(R.total), br(iv[0]) + ' a ' + br(iv[1]) + (R.nSemData ? ' · inclui ' + nf(R.nSemData) + ' sem data' : '')) +
     ui.kpi('Média por dia', nf(R.mediaPorDia, 1), nf(R.diasComDados) + ' dias com atendimento') +
     ui.kpi('Senha → classificação', util.fmtHMS(util.mediaSeg(R.scGeral)), 'tempo médio · ' + nf(R.scGeral.q) + ' registros') +
-    ui.kpi('Classificação → médico', util.fmtHMS(cmSV), 'tempo médio, exceto vermelho · ' + nf(R.cmSemVermelho.q) + ' registros') + '</div>';
+    ui.kpi('Classificação → médico', util.fmtHMS(cmSV), 'tempo médio, exceto vermelho · ' + nf(R.cmSemVermelho.q) + ' registros');
 }
 
 function htmlGraficos(R, cids) {
@@ -260,11 +260,12 @@ function render() {
   if (!D || !D.dias.length) return;
   G.destruirTodos();
   var iv = intervalo();
-  if (iv[0] > iv[1]) { $('conteudo').innerHTML = '<div class="card empty">A data inicial é depois da final.</div>'; return; }
+  if (iv[0] > iv[1]) { cartao('A data inicial é depois da final.'); return; }
   var R = Q.resumoPeriodo(D, iv[0], iv[1]);
-  if (!R.total) { $('conteudo').innerHTML = '<div class="card empty">Nenhum atendimento no período escolhido.</div>'; return; }
+  if (!R.total) { cartao('Nenhum atendimento no período escolhido.'); return; }
   var cids = Q.ordenar(R.cid).slice(0, 10);
-  $('conteudo').innerHTML = htmlKpis(R, iv) + htmlGraficos(R, cids) + htmlTempos(R) + htmlNotas(R);
+  $('faixa-kpis').innerHTML = htmlKpis(R, iv);              // números principais na faixa escura do topo
+  $('conteudo').innerHTML = htmlGraficos(R, cids) + htmlTempos(R) + htmlNotas(R);
   desenharGraficos(R, cids);
 }
 

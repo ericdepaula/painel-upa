@@ -8,7 +8,8 @@
 .painel-grid { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
 .painel-grid > .card { margin-top: 0; }
 .painel-grid > .secao { grid-column: 1 / -1; margin-top: 10px; }
-.painel-grid > .secao h2 { margin: 0; }
+.painel-grid > .secao h2 { margin: 0; padding-left: 10px; border-left: 4px solid var(--marca-verde); line-height: 1.2; }
+.painel-grid > .secao > .sub { padding-left: 14px; }
 .painel-grid > .secao .note { margin-top: 8px; }
 .painel-grid > .secao .vig-meses { margin-top: 8px; }
 @media (min-width: 700px) {

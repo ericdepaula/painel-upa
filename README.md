@@ -14,6 +14,7 @@ Painel web com os atendimentos de uma Unidade de Pronto Atendimento (UPA), monta
 - **Filtros:** por mês, por todo o histórico ou por um período qualquer. Há também opção de impressão (ou PDF, em A4).
 - **Exportar .xlsx:** baixa uma planilha do Excel com os números do período escolhido, uma aba por quadro (resumo, por dia, média mensal, classificação, faixa etária, sexo, especialidade, cidade, todos os CIDs, tempos e violência/psiquiatria).
 - **Tema claro e escuro**, com layout pensado primeiro para o celular.
+- **Identidade visual da InSaúde** (OS gestora da UPA), seguindo o Manual da Marca: cabeçalho com o logo e a trama, faixa no Pantone 445 C com os números principais e a paleta da marca nos gráficos. A classificação de risco mantém as cores do protocolo.
 
 | Violência e saúde mental | No celular, tema escuro |
 |---|---|
@@ -107,7 +108,8 @@ O **domínio** não toca em tela nem em rede. Por isso os mesmos arquivos rodam 
 │   └── paginas/      painel.js · importador.js
 ├── api/              historico · importacoes · copias  (+ _lib: serviço, repositório, Blob)
 ├── assets/
-│   ├── css/          base (cores claro/escuro) · componentes · páginas
+│   ├── css/          base (paleta da marca, claro/escuro) · componentes · páginas
+│   ├── img/          logo e trama da InSaúde
 │   ├── js/tema.js    tema claro/escuro (script comum, roda antes de a página desenhar)
 │   └── vendor/       Chart.js e SheetJS, sem alterações
 ├── tests/            dominio · dados · api · imports (node:test)

@@ -1,20 +1,28 @@
 /* Base: tokens de cor, reset e tipografia. Compartilhado por todas as páginas. */
+/* Paleta do Manual da Marca InSaúde (OS gestora da UPA):
+ *   azul    Pantone 7696 C  #6d9bb1      verde  Pantone 359 C  #abcf84
+ *   escuro  Pantone 445 C   #434f55      cinza  Pantone 430 C  #778085     cinza claro  Cool Gray 5C  #abafb1
+ *   apoio (sub-marcas)  dourado 7751 C #d9bd5d · azul claro 551 C #a0c1d2
+ * As cores da classificação de risco NÃO vêm daqui: são as do protocolo (PRIO_COR em src/dominio/config.js). */
 :root {
   color-scheme: light;
-  --bg: #f4f5f7; --surface: #ffffff; --text: #191919; --text2: #5c6066; --line: #e2e4e8; --grid: #eceef1;
-  --accent: #257de0; --accent-ink: #ffffff; --series-1: #257de0; --series-2: #f47230;
-  --series-3: #3a93a6; --series-4: #142a6e;
-  --info-bg: #eaf3fd; --info-ink: #0f4c8a; --warn-bg: #fff3e0; --warn-ink: #8a4b00; --rule-bg: #f0f1f5; --rule-ink: #3b3f55;
-  --ok-bg: #e6f6ea; --ok-ink: #11602a; --bad-bg: #fdeaea; --bad-ink: #9b1c1c;
+  --marca-azul: #6d9bb1; --marca-verde: #abcf84; --marca-escuro: #434f55; --marca-cinza: #778085;
+  --bg: #eef1f2; --surface: #ffffff; --text: #2a3236; --text2: #5f6a70; --titulo: #434f55; --line: #dde2e4; --grid: #edf0f1;
+  --accent: #4f8199; --accent-ink: #ffffff;               /* azul da marca escurecido: contraste para texto e botões */
+  --faixa: #434f55; --faixa-ink: #ffffff; --faixa-ink2: #c7d1d5; --faixa-linha: rgba(255,255,255,.16); --faixa-num: #abcf84;
+  --series-1: #6d9bb1; --series-2: #abcf84; --series-3: #d9bd5d; --series-4: #434f55;
+  --info-bg: #e7f0f4; --info-ink: #2f5d72; --warn-bg: #fbf3dc; --warn-ink: #7a5d0c; --rule-bg: #f0f2f3; --rule-ink: #3d474c;
+  --ok-bg: #eef6e5; --ok-ink: #3f6420; --bad-bg: #fdeaea; --bad-ink: #9b1c1c;
 }
-/* tema escuro: ligado por js/ui/tema.js (escolha do botão ou, sem escolha, o tema do sistema) */
+/* tema escuro: ligado por assets/js/tema.js (escolha do botão ou, sem escolha, o tema do sistema) */
 :root[data-tema="escuro"] {
   color-scheme: dark;
-  --bg: #121315; --surface: #1b1c1f; --text: #efefef; --text2: #a3a7ad; --line: #2c2e33; --grid: #2a2c31;
-  --accent: #338ced; --accent-ink: #0b0b0c; --series-1: #338ced; --series-2: #e76624;
-  --series-3: #4bb0c4; --series-4: #7d8fe6;   /* marinho clareado: o escuro some no fundo escuro */
-  --info-bg: #14283f; --info-ink: #a9cdf5; --warn-bg: #3a2a10; --warn-ink: #f2c98a; --rule-bg: #24262d; --rule-ink: #c8cbe0;
-  --ok-bg: #12301b; --ok-ink: #9ee0b0; --bad-bg: #3b1818; --bad-ink: #f4b3b3;
+  --bg: #1b2124; --surface: #242c30; --text: #e9edef; --text2: #a9b4b9; --titulo: #dfe6e9; --line: #343e43; --grid: #2e373b;
+  --accent: #8cb7ca; --accent-ink: #14191b;
+  --faixa: #2f393e; --faixa-ink: #ffffff; --faixa-ink2: #b7c3c8; --faixa-linha: rgba(255,255,255,.12); --faixa-num: #abcf84;
+  --series-1: #84b2c7; --series-2: #abcf84; --series-3: #d9bd5d; --series-4: #a0c1d2;   /* escuro da marca some no fundo escuro: azul claro 551 C */
+  --info-bg: #1d3340; --info-ink: #b4d3e1; --warn-bg: #3a3014; --warn-ink: #ecd38f; --rule-bg: #2a3337; --rule-ink: #cdd6da;
+  --ok-bg: #1f3317; --ok-ink: #c3e2a3; --bad-bg: #3b1818; --bad-ink: #f4b3b3;
 }
 [hidden] { display: none !important; }
 * { box-sizing: border-box; }
@@ -22,18 +30,37 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
 
 h1 { font-size: 22px; line-height: 1.25; margin: 0; font-weight: 650; }
-h2 { font-size: 16px; margin: 0 0 4px; font-weight: 650; }
-h3 { font-size: 14px; margin: 0 0 6px; font-weight: 650; }
+h2 { font-size: 16px; margin: 0 0 4px; font-weight: 650; color: var(--titulo); }
+h3 { font-size: 14px; margin: 0 0 6px; font-weight: 600; color: var(--titulo); }
 .sub { color: var(--text2); font-size: 13px; margin: 2px 0 0; }
 .muted { color: var(--text2); }
 
 .nowrap { white-space: nowrap; }
 
 /* layout */
-.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 56px; }
-header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-header.top > * { min-width: 0; }
-header.top .lado { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: flex-end; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 56px; }
+
+/* cabeçalho institucional (Manual da Marca InSaúde): faixa branca com o logo colorido à esquerda e a
+ * trama à direita. A versão colorida do logo pede fundo claro, por isso a faixa é branca nos dois temas.
+ * Área de proteção do logo: nada encosta nele (folga de pelo menos a altura das letras "In"). */
+.marca { background: #fff; border-bottom: 1px solid #dde2e4; overflow: hidden; }
+.marca-in { max-width: 1180px; margin: 0 auto; padding: 0 16px; height: 92px; display: flex; align-items: center; justify-content: space-between; position: relative; }
+.marca-logo { height: 62px; width: auto; display: block; }
+.marca-trama { height: 92px; width: auto; display: block; align-self: flex-start; opacity: .55; }
+
+/* faixa escura (Pantone 445 C) com o título, os números principais e os filtros */
+.faixa { background: var(--faixa); color: var(--faixa-ink); }
+.faixa-in { max-width: 1180px; margin: 0 auto; padding: 16px 16px 18px; }
+.faixa-topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.faixa-topo > * { min-width: 0; }
+.faixa h1 { color: var(--faixa-ink); font-size: 21px; }
+.faixa h1 .barra { color: var(--marca-verde); font-weight: 400; margin: 0 6px; }
+.faixa .sub { color: var(--faixa-ink2); }
+.faixa .lado { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; justify-content: flex-end; }
+.faixa label.f { color: var(--faixa-ink2); }
+.faixa button { background: transparent; color: var(--faixa-ink); border-color: rgba(255,255,255,.35); }
+.faixa button:hover { border-color: var(--marca-verde); color: var(--marca-verde); }
+.faixa select, .faixa input[type=date] { background: #fff; color: #2a3236; border-color: transparent; }
 .btn-tema { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .btn-tema span[aria-hidden] { font-size: 16px; line-height: 1; }
 .grid { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -48,26 +75,39 @@ header.top .lado { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-
 @media (max-width: 820px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 820px) {
+  .marca-trama { display: none; }     /* no estreito, só o logo: a trama disputaria espaço com ele */
+}
 @media (max-width: 600px) {
   body { font-size: 14px; }
-  .wrap { padding: 16px 10px 40px; }
+  .wrap { padding: 12px 10px 40px; }
   h1 { font-size: 19px; }
   h2 { font-size: 15px; }
-  header.top { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 12px; position: relative; }
+  .marca-in { height: 64px; padding: 0 12px; }
+  .marca-logo { height: 40px; }
+  .faixa-in { padding: 14px 10px 14px; position: relative; }
+  .faixa h1 { font-size: 18px; }
+  .faixa-topo { flex-direction: column; align-items: stretch; gap: 10px; }
   /* celular: botão de tema vira um ícone no canto, ao lado do título */
-  header.top > div:first-child { padding-right: 50px; }
-  header.top .lado { display: block; }
-  .btn-tema { position: absolute; top: 0; right: 0; padding: 7px 11px; }
+  .faixa-topo > div:first-child { padding-right: 50px; }
+  .faixa .lado { display: block; }
+  .btn-tema { position: absolute; top: 12px; right: 10px; padding: 7px 11px; }
   .btn-tema .rotulo { display: none; }
   .grid { gap: 10px; }
 }
 @media (max-width: 380px) {
   h1 { font-size: 17px; }
-  .wrap { padding: 12px 8px 32px; }
+  .wrap { padding: 10px 8px 32px; }
 }
 
 @media print {
   body { background: #fff; }
   .controls, .no-print { display: none !important; }
   .card, .kpi { break-inside: avoid; }
+  /* o navegador não imprime fundos por padrão: a faixa escura vira texto escuro sobre o papel */
+  .marca { border-bottom: 2px solid var(--marca-verde); }
+  .faixa { background: #fff !important; color: #2a3236; }
+  .faixa-in { padding: 10px 0 4px; }
+  .faixa h1 { color: #434f55; }
+  .faixa .sub { color: #5f6a70; }
 }
