@@ -20,7 +20,8 @@ const CIDS = [['R51', 'CEFALEIA', 30], ['J06', 'INFECCAO AGUDA DAS VIAS AEREAS S
   ['T741', 'ABUSO FISICO', 0.6], ['Y07.1', 'MAUS TRATOS POR PAI OU MAE', 0.3], ['X85', 'AGRESSAO POR DROGAS', 0.2], ['Z044', 'EXAME APOS ESTUPRO', 0.3]];
 const ESP = [['CLINICA GERAL', 62], ['PEDIATRIA', 24], ['ORTOPEDIA', 8], ['PSIQUIATRIA', 4], ['ODONTOLOGIA', 2]];
 const PRIO = [['VERDE', 55], ['AZUL', 22], ['AMARELO', 18], ['VERMELHO', 3], ['', 2]];
-const CIDADES = [['SANTOS', 70], ['SAO VICENTE', 14], ['PRAIA GRANDE', 5], ['CUBATAO', 4], ['GUARUJA', 4], ['CAMPINAS', 3]];
+const CIDADES = [['SANTOS', 70], ['SAO VICENTE', 14], ['PRAIA GRANDE', 5], ['CUBATAO', 4], ['GUARUJA', 4], ['São Paulo', 1.1],
+  ['MONGAGUA', 0.5], ['ITANHAEM', 0.4], ['CAMPINAS', 0.3], ['BERTIOGA', 0.3], ['PERUIBE', 0.2], ['', 0.2]];
 
 function hora(seg) { const h = Math.floor(seg / 3600) % 24, m = Math.floor(seg / 60) % 60, s = Math.floor(seg) % 60; return pad(h) + ':' + pad(m) + ':' + pad(s); }
 

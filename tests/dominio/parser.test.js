@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { processarLinhas } from '../../src/dominio/parser.js';
 import { semAcento } from '../../src/dominio/util.js';
-import { CAB, TITULO, linha, matriz } from './bi-sintetico.js';
+import { CAB, TITULO, linha, matriz, comTitulo } from './bi-sintetico.js';
 
 const res = processarLinhas(matriz(), 'teste.xlsx');
 const c = res.contadores;
@@ -14,6 +14,16 @@ test('fora do período vai para o último dia', () => { assert.equal(c.foraDepoi
 test('vermelho fixado em zero', () => assert.deepEqual(res.dias['2025-11-14'].cm.VERMELHO, { s: 0, q: 1, n: 1 }));
 test('negativo não vermelho conta 0', () => { assert.deepEqual(res.dias['2025-11-05'].cm.AZUL, { s: 0, q: 1, n: 1 }); assert.equal(c.scNeg, 1); });
 test('cidade sem acento / outros', () => { assert.equal(res.dias['2025-11-14'].cidade['SAO VICENTE'], 1); assert.equal(res.semData.cidade.OUTROS, 1); });
+test('cidade por extenso: cada cidade com o próprio nome, sem o grupo OUTROS', () => {
+  assert.equal(res.dias['2025-11-14'].cidadeDet['SAO VICENTE'], 1);
+  assert.equal(res.semData.cidadeDet.CAMPINAS, 1);
+  assert.equal(res.semData.cidadeDet.OUTROS, undefined);
+  const m = comTitulo('01/11/2025', '30/11/2025', [
+    linha('B1', 'AZUL', null, null, null, '03/11/2025 10:40:00', { cidade: '  praia   grande ' }),
+    linha('B2', 'AZUL', null, null, null, '03/11/2025 11:40:00', { cidade: ' ' })
+  ]);
+  assert.deepEqual(processarLinhas(m, 'x').dias['2025-11-03'].cidadeDet, { 'PRAIA GRANDE': 1, 'NÃO INFORMADA': 1 });
+});
 test('idade "67 anos"', () => assert.equal(res.dias['2025-11-30'].idade['67'], 1));
 test('prioridade vazia = N/A', () => assert.equal(res.dias['2025-11-30'].prio['N/A'], 1));
 test('cabeçalho com acento/espaço diferente', () => {

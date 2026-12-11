@@ -81,6 +81,42 @@ export function vigilanciaMensal(dados) {
   return Object.keys(meses).sort().map(function (k) { return meses[k]; });
 }
 
+/* atendimentos por cidade (nome por extenso, sem o grupo OUTROS) em cada mês.
+ * A cidade por extenso só existe nos dias importados depois desta versão (campo cidadeDet):
+ * mês com algum dia sem ele fica completo=false. */
+export function cidadesMensal(dados) {
+  var meses = {};
+  dados.dias.forEach(function (a) {
+    var k = a.dia.slice(0, 7), m = meses[k] || (meses[k] = { mes: k, n: 0, cidades: {}, completo: true });
+    m.n += a.n;
+    if (!a.cidadeDet) { m.completo = false; return; }
+    somar(m.cidades, a.cidadeDet);
+  });
+  return Object.keys(meses).sort().map(function (k) { return meses[k]; });
+}
+
+function umaCasa(v) { return Math.round(v * 10) / 10; }
+function pctNum(v, total) { return total ? umaCasa(v / total * 100) : 0; }
+
+/* cidade x mês para o painel e a planilha. lista: saída de cidadesMensal (já recortada).
+ * Meses incompletos saem como null e ficam fora do total; % de cada mês sobre o total do mês.
+ * -> { linhas: [{ cidade, porMes: [{n, pct} | null], n, pct }], total: { n, porMes: [n | null] }, incompletos: ['AAAA-MM'] } */
+export function tabelaCidades(lista) {
+  var tot = {}, totalN = 0;
+  lista.forEach(function (m) { if (m.completo) { somar(tot, m.cidades); totalN += m.n; } });
+  var nomes = Object.keys(tot).sort(function (a, b) { return tot[b] - tot[a] || (a < b ? -1 : 1); });
+  return {
+    linhas: nomes.map(function (c) {
+      return {
+        cidade: c, n: tot[c], pct: pctNum(tot[c], totalN),
+        porMes: lista.map(function (m) { return m.completo ? { n: m.cidades[c] || 0, pct: pctNum(m.cidades[c] || 0, m.n) } : null; })
+      };
+    }),
+    total: { n: totalN, porMes: lista.map(function (m) { return m.completo ? m.n : null; }) },
+    incompletos: lista.filter(function (m) { return !m.completo; }).map(function (m) { return m.mes; })
+  };
+}
+
 /* recorta uma lista mensal ([{ mes: 'AAAA-MM', ... }]) entre dois meses, inclusive; null = sem limite */
 export function mesesNoIntervalo(lista, ini, fim) {
   if (ini && fim && ini > fim) { var t = ini; ini = fim; fim = t; }

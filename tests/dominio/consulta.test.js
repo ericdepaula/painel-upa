@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { processarLinhas } from '../../src/dominio/parser.js';
 import { dadosVazios, mesclar } from '../../src/dominio/historico.js';
-import { resumoPeriodo, vigilanciaMensal, faixas, mediaMensal, mesesNoIntervalo } from '../../src/dominio/consulta.js';
+import { resumoPeriodo, vigilanciaMensal, faixas, mediaMensal, mesesNoIntervalo, cidadesMensal, tabelaCidades } from '../../src/dominio/consulta.js';
 import { config } from '../../src/dominio/config.js';
 import { matriz } from './bi-sintetico.js';
 
@@ -45,6 +45,32 @@ test('mesesNoIntervalo: recorta a lista mensal de "AAAA-MM" a "AAAA-MM", inclusi
   assert.deepEqual(meses('2026-09', '2026-09'), ['2026-09']);
   assert.deepEqual(meses(null, null), ['2026-07', '2026-08', '2026-09', '2026-10'], 'sem limites = tudo');
   assert.deepEqual(meses('2026-09', '2026-08'), ['2026-08', '2026-09'], 'limites invertidos são trocados');
+});
+
+test('cidades por mês: cada cidade pelo nome; mês com dia importado antes do campo fica incompleto', () => {
+  const d = { importacoes: [], dias: [
+    { dia: '2025-10-02', imp: 1, n: 3, cidade: { SANTOS: 3 } },                                        // importado antes
+    { dia: '2025-11-01', imp: 2, n: 5, cidadeDet: { SANTOS: 3, CAMPINAS: 2 } },
+    { dia: '2025-11-02', imp: 2, n: 3, cidadeDet: { SANTOS: 1, 'SAO PAULO': 1, CAMPINAS: 1 } }
+  ] };
+  assert.deepEqual(cidadesMensal(d), [
+    { mes: '2025-10', n: 3, cidades: {}, completo: false },
+    { mes: '2025-11', n: 8, cidades: { SANTOS: 4, CAMPINAS: 3, 'SAO PAULO': 1 }, completo: true }
+  ]);
+});
+
+test('tabela de cidades: ordem pelo total, % no mês e no total, mês incompleto sem dado', () => {
+  const T = tabelaCidades([
+    { mes: '2025-10', n: 3, cidades: {}, completo: false },
+    { mes: '2025-11', n: 8, cidades: { SANTOS: 4, CAMPINAS: 3, 'SAO PAULO': 1 }, completo: true },
+    { mes: '2025-12', n: 2, cidades: { CAMPINAS: 2 }, completo: true }
+  ]);
+  assert.deepEqual(T.linhas.map((l) => l.cidade), ['CAMPINAS', 'SANTOS', 'SAO PAULO']);   // empate: ordem alfabética
+  assert.deepEqual(T.linhas[0].porMes, [null, { n: 3, pct: 37.5 }, { n: 2, pct: 100 }]);
+  assert.deepEqual(T.linhas[1].porMes, [null, { n: 4, pct: 50 }, { n: 0, pct: 0 }]);
+  assert.deepEqual([T.linhas[0].n, T.linhas[0].pct], [5, 50]);                              // 5 de 10 nos meses completos
+  assert.deepEqual(T.total, { n: 10, porMes: [null, 8, 2] });
+  assert.deepEqual(T.incompletos, ['2025-10']);
 });
 
 test('faixa geral: 18 e 19 anos contam como adulto', () => {

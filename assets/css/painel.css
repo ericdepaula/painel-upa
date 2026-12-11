@@ -56,6 +56,14 @@ html.imprimindo details:not([open]) { display: none; }
   .chart-box canvas { max-width: 100%; }
 }
 
+/* tabela cidade x mês: rola na horizontal com a coluna da cidade parada; % em linha menor, abaixo da quantidade */
+.tabela-rola { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 8px; }
+.tab-cidades th, .tab-cidades td { white-space: nowrap; }
+.tab-cidades td:first-child, .tab-cidades th:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; }
+.tab-cidades .pct { display: block; font-size: 11.5px; color: var(--text2); font-weight: 400; }
+.tab-cidades tr.total td { font-weight: 650; border-bottom: 0; border-top: 2px solid var(--line); }
+@media print { .tabela-rola { overflow: visible; } .tab-cidades { font-size: 11px; } .tab-cidades th, .tab-cidades td { padding: 4px 5px; } }
+
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg button { border: 0; border-radius: 0; padding: 5px 10px; font-size: 12.5px; background: var(--surface); }
 .seg button.on { background: var(--accent); color: var(--accent-ink); }

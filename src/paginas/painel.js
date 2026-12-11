@@ -11,7 +11,8 @@ import * as exportacao from '../dominio/exportacao.js';
 const { $, esc, nf, pct, br } = ui;
 
 var D = null, primeiro = null, ultimo = null;   // preenchidos quando o histórico chega
-var estado = { sel: null, ini: null, fim: null, grupoIdade: 'geral', vigIni: null, vigFim: null };   // vigIni/vigFim: 'AAAA-MM' (null = desde o início / até o fim)
+// vigIni/vigFim e cidIni/cidFim: 'AAAA-MM' (null = desde o início / até o fim)
+var estado = { sel: null, ini: null, fim: null, grupoIdade: 'geral', vigIni: null, vigFim: null, cidIni: null, cidFim: null };
 
 var REGRAS = [
   'O dia de cada atendimento é a data do <b>Início Médico</b>, das 00:00:00 às 23:59:59. Sem Início Médico, vale a data da senha; sem nenhuma das duas, o atendimento vai para o grupo "Sem data". Atendimentos com data fora do período do relatório contam no último (ou primeiro) dia do período, para bater com o faturamento.',
@@ -20,7 +21,9 @@ var REGRAS = [
   '<b>Prioridade vermelha</b> vai direto para a sala vermelha: a espera classificação → médico é fixada em <b>00:00:00</b>.',
   'Tempos <b>negativos</b> (um horário anterior ao outro) entram como 0 e são contados na coluna "Negativos".',
   '<b>Violência</b> (abuso sexual, abandono e agressão): entram os atendimentos com CID de agressão <b>Y00 a Y09</b> (inclui Y07, maus-tratos), <b>R45.6</b> (violência física), <b>T74.x</b> (maus-tratos, abandono e abuso sexual), <b>Z61.4 e Z61.6</b> (abuso de criança) e, por semelhança, <b>X85 a X99</b> (demais agressões) e <b>Z04.4 e Z04.5</b> (exame após estupro ou alegada agressão). Até 12 anos conta como criança; a partir de 13, como mulher ou homem pelo sexo. Cada atendimento entra em um só grupo.',
-  '<b>Psiquiatria</b>: atendimentos com CID ' + cfg.CIDS_PSIQUIATRIA.join(', ') + '.'
+  '<b>Psiquiatria</b>: atendimentos com CID ' + cfg.CIDS_PSIQUIATRIA.join(', ') + '.',
+  '<b>Cidade de residência</b>: o gráfico de grupos junta em "Outros" as cidades fora de ' + cfg.CIDADES.filter(function (c) { return c !== 'OUTROS'; }).join(', ') +
+    '. A seção "Cidade de residência por mês" mostra cada cidade pelo nome, como veio no BI (sem acento e em maiúsculas; em branco vira "NÃO INFORMADA"); o % de cada mês é sobre o total de atendimentos do mês.'
 ];
 
 /* gráficos de vigilância (contagem por mês; listas de CID em src/dominio/config.js) */
@@ -112,7 +115,8 @@ $('btn-xlsx').onclick = function () {
   if (iv[0] > iv[1]) return;
   b.disabled = true; b.textContent = 'Gerando…';
   carregarXlsx().then(function () {
-    var abas = exportacao.abasDoPainel({ dados: D, resumo: Q.resumoPeriodo(D, iv[0], iv[1]), grupoIdade: estado.grupoIdade, vigilancia: mesesVigilancia().lista });
+    var abas = exportacao.abasDoPainel({ dados: D, resumo: Q.resumoPeriodo(D, iv[0], iv[1]), grupoIdade: estado.grupoIdade,
+      vigilancia: mesesVigilancia().lista, cidades: mesesCidades().lista });
     var blob = new Blob([gerarXlsx(abas)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = exportacao.nomeArquivo(iv[0], iv[1]);
@@ -148,29 +152,42 @@ function htmlGraficos(R, cids) {
     G.cartao('10 CIDs mais utilizados', 'Pelo código do CID; passe o mouse para ver a descrição', 'c-cid', G.altura(cids.length), '', 'g-7 t-2') +
     htmlSecaoVigilancia() +
     VIG.map(function (v) { return G.cartao(v.titulo, v.sub, 'c-' + v.id, 200, '', 'g-3'); }).join('') +
+    htmlSecaoCidades() +
     '</div>';
 }
 
-/* meses da seção de violência e saúde mental: a pessoa escolhe de qual mês até qual mês ver
+/* seções mês a mês (violência e saúde mental; cidades): a pessoa escolhe de qual mês até qual mês ver
  * (independente do filtro de período do topo); por padrão, todo o histórico */
-function mesesVigilancia() {
-  var todos = Q.vigilanciaMensal(D);
-  var ini = estado.vigIni || (todos.length ? todos[0].mes : null);
-  var fim = estado.vigFim || (todos.length ? todos[todos.length - 1].mes : null);
+function recorteMeses(todos, ini, fim) {
+  ini = ini || (todos.length ? todos[0].mes : null);
+  fim = fim || (todos.length ? todos[todos.length - 1].mes : null);
   return { todos: todos, ini: ini, fim: fim, lista: Q.mesesNoIntervalo(todos, ini, fim) };
 }
+function mesesVigilancia() { return recorteMeses(Q.vigilanciaMensal(D), estado.vigIni, estado.vigFim); }
+function mesesCidades() { return recorteMeses(Q.cidadesMensal(D), estado.cidIni, estado.cidFim); }
 
-function htmlSecaoVigilancia() {
-  var V = mesesVigilancia();
+/* título, subtítulo e seletores "De / Até" de uma seção mês a mês; prefixo dá os ids (vig-ini, cid-fim...) */
+function htmlSecaoMeses(V, prefixo, titulo, sub) {
   var opcoes = function (marcado) {
     return V.todos.map(function (m) { return '<option value="' + m.mes + '"' + (m.mes === marcado ? ' selected' : '') + '>' + nomeMes(m.mes) + '</option>'; }).join('');
   };
   var faixa = V.ini === V.fim ? nomeMes(V.ini) : nomeMes(V.ini) + ' a ' + nomeMes(V.fim);
-  return '<div class="secao"><h2>Violência e saúde mental por mês</h2>' +
-    '<p class="sub">' + (V.todos.length ? esc(faixa) + ' · ' : '') + 'atendimentos pelo CID</p>' +
-    (V.todos.length > 1 ? '<div class="controls vig-meses"><label class="f">De <select id="vig-ini">' + opcoes(V.ini) + '</select></label>' +
-      '<label class="f">Até <select id="vig-fim">' + opcoes(V.fim) + '</select></label></div>' : '') +
-    '<div id="vig-aviso"></div></div>';
+  return '<div class="secao"><h2>' + titulo + '</h2>' +
+    '<p class="sub">' + (V.todos.length ? esc(faixa) + ' · ' : '') + sub + '</p>' +
+    (V.todos.length > 1 ? '<div class="controls vig-meses"><label class="f">De <select id="' + prefixo + '-ini">' + opcoes(V.ini) + '</select></label>' +
+      '<label class="f">Até <select id="' + prefixo + '-fim">' + opcoes(V.fim) + '</select></label></div>' : '') +
+    '<div id="' + prefixo + '-aviso"></div></div>';
+}
+function htmlSecaoVigilancia() {
+  return htmlSecaoMeses(mesesVigilancia(), 'vig', 'Violência e saúde mental por mês', 'atendimentos pelo CID');
+}
+
+/* cidade de residência por extenso (sem o grupo OUTROS), mês a mês */
+function htmlSecaoCidades() {
+  var T = Q.tabelaCidades(mesesCidades().lista);
+  return htmlSecaoMeses(mesesCidades(), 'cid', 'Cidade de residência por mês', 'cada cidade pelo nome, como veio no BI, sem o grupo "Outros"') +
+    (T.linhas.length ? G.cartao('Atendimentos por cidade', 'Total dos meses escolhidos · % sobre todos os atendimentos', 'c-cidades', G.altura(T.linhas.length), '', 'g-5 p-2') +
+      '<div class="card g-7 t-2 p-2"><h3>Cidades mês a mês</h3><p class="sub">Atendimentos e % sobre o total de cada mês</p><div id="t-cidades-mes"></div></div>' : '');
 }
 
 function htmlTempos(R) {
@@ -253,6 +270,32 @@ function desenharGraficos(R, cids) {
     G.barra('c-' + v.id, rot, val, { valores: true, semPct: true, cores: G.css(v.cor), titulos: VM.map(function (m) { return nomeMes(m.mes); }) });
     $('t-c-' + v.id).innerHTML = G.tabela(['Mês', 'Atendimentos'], VM.map(function (m, i) { return [nomeMes(m.mes), val[i] === null ? 'sem dado' : nf(val[i])]; }));
   });
+  desenharCidades();
+}
+
+/* cidades por extenso: gráfico do total dos meses escolhidos e tabela cidade x mês */
+function desenharCidades() {
+  var CM = mesesCidades().lista, T = Q.tabelaCidades(CM);
+  var faltam = T.incompletos.map(nomeMes);
+  $('cid-aviso').innerHTML = faltam.length ? '<div class="note atencao"><span><span class="tag">Atenção</span>' +
+    (faltam.length === 1 ? 'O mês de ' : 'Os meses de ') + esc(faltam.join(', ')) + (faltam.length === 1 ? ' foi importado' : ' foram importados') +
+    ' antes da separação das cidades por nome e ' + (faltam.length === 1 ? 'aparece' : 'aparecem') +
+    ' como "sem dado" (fora dos totais). Importe de novo o BI ' + (faltam.length === 1 ? 'desse mês' : 'desses meses') + ' para ver as cidades.</span></div>' : '';
+  if (!T.linhas.length) return;
+  G.barra('c-cidades', T.linhas.map(function (l) { return l.cidade; }), T.linhas.map(function (l) { return l.n; }),
+    { horizontal: true, valores: true, comPct: true, titulos: T.linhas.map(function (l) { return l.cidade; }) });
+  var cel = function (n, p) { return nf(n) + '<span class="pct">' + p + '</span>'; };
+  var semDado = '<span class="muted">sem dado</span>';
+  var h = '<div class="tabela-rola"><table class="tab-cidades"><tr><th>Cidade</th>' +
+    CM.map(function (m) { return '<th class="num">' + esc(mesCurto(m.mes, variosAnos(CM))) + '</th>'; }).join('') + '<th class="num">Total</th></tr>';
+  T.linhas.forEach(function (l) {
+    h += '<tr><td>' + esc(l.cidade) + '</td>' +
+      l.porMes.map(function (c) { return '<td class="num">' + (c ? cel(c.n, nf(c.pct, 1) + '%') : semDado) + '</td>'; }).join('') +
+      '<td class="num"><b>' + cel(l.n, nf(l.pct, 1) + '%') + '</b></td></tr>';
+  });
+  h += '<tr class="total"><td>Total</td>' + T.total.porMes.map(function (n) { return '<td class="num">' + (n === null ? semDado : nf(n)) + '</td>'; }).join('') +
+    '<td class="num">' + nf(T.total.n) + '</td></tr></table></div>';
+  $('t-cidades-mes').innerHTML = h;
 }
 
 /* ---------- render ---------- */
@@ -274,12 +317,13 @@ $('conteudo').addEventListener('click', function (e) {
   estado.grupoIdade = b.getAttribute('data-g'); render();
 });
 
-// meses da seção de violência: "De" depois de "Até" puxa o outro limite junto
+// meses das seções mês a mês (vig-ini, vig-fim, cid-ini, cid-fim): "De" depois de "Até" puxa o outro limite junto
 $('conteudo').addEventListener('change', function (e) {
-  var id = e.target.id; if (id !== 'vig-ini' && id !== 'vig-fim') return;
-  var V = mesesVigilancia(), ini = id === 'vig-ini' ? e.target.value : V.ini, fim = id === 'vig-fim' ? e.target.value : V.fim;
-  if (ini > fim) { if (id === 'vig-ini') fim = ini; else ini = fim; }
-  estado.vigIni = ini; estado.vigFim = fim;
+  var m = /^(vig|cid)-(ini|fim)$/.exec(e.target.id); if (!m) return;
+  var id = e.target.id, V = m[1] === 'vig' ? mesesVigilancia() : mesesCidades();
+  var ini = m[2] === 'ini' ? e.target.value : V.ini, fim = m[2] === 'fim' ? e.target.value : V.fim;
+  if (ini > fim) { if (m[2] === 'ini') fim = ini; else ini = fim; }
+  estado[m[1] + 'Ini'] = ini; estado[m[1] + 'Fim'] = fim;
   render();
   var s = $(id); if (s) s.focus();
 });

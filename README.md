@@ -11,14 +11,17 @@ Painel web com os atendimentos de uma Unidade de Pronto Atendimento (UPA), monta
 - **Indicadores do período:** total de atendimentos, média por dia e tempos médios de senha → classificação e de classificação → médico.
 - **Gráficos:** média de atendimentos por mês, atendimentos por dia, classificação de risco, faixa etária, sexo, especialidade, cidade de residência e os 10 CIDs mais usados. Cada gráfico também pode ser visto como tabela.
 - **Violência e saúde mental por mês:** abuso sexual, abandono e agressão contra a mulher, contra o homem e contra a criança, além dos atendimentos psiquiátricos.
+- **Cidade de residência por mês:** cada cidade pelo nome, sem o grupo "Outros", com a quantidade e o % de cada mês e do total dos meses escolhidos. Meses importados antes desse recurso aparecem como "sem dado" até o BI ser importado de novo.
 - **Filtros:** por mês, por todo o histórico ou por um período qualquer. Há também opção de impressão (ou PDF, em A4).
-- **Exportar .xlsx:** baixa uma planilha do Excel com os números do período escolhido, uma aba por quadro (resumo, por dia, média mensal, classificação, faixa etária, sexo, especialidade, cidade, todos os CIDs, tempos e violência/psiquiatria).
+- **Exportar .xlsx:** baixa uma planilha do Excel com os números do período escolhido, uma aba por quadro (resumo, por dia, média mensal, classificação, faixa etária, sexo, especialidade, cidade, cidades por mês, todos os CIDs, tempos e violência/psiquiatria).
 - **Tema claro e escuro**, com layout pensado primeiro para o celular.
 - **Identidade visual da InSaúde** (OS gestora da UPA), seguindo o Manual da Marca: faixa com o título, o logo e os números principais (branca com o logo colorido no tema claro; Pantone 445 C com o logo branco no escuro; a trama da marca aparece de leve ao fundo), filtros numa barra logo acima dos gráficos e só a paleta da marca principal nos gráficos (sem as cores das sub-marcas). A classificação de risco mantém as cores do protocolo.
 
 | Violência e saúde mental | No celular, tema escuro |
 |---|---|
 | ![Gráficos de vigilância](docs/imagens/vigilancia.png) | ![Painel no celular](docs/imagens/painel-celular-escuro.png) |
+
+![Cidade de residência por mês](docs/imagens/cidades-por-mes.png)
 
 ## Como os dados chegam ao painel
 

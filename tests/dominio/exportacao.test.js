@@ -2,19 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { processarLinhas } from '../../src/dominio/parser.js';
 import { dadosVazios, mesclar } from '../../src/dominio/historico.js';
-import { resumoPeriodo, vigilanciaMensal } from '../../src/dominio/consulta.js';
+import { resumoPeriodo, vigilanciaMensal, cidadesMensal } from '../../src/dominio/consulta.js';
 import { abasDoPainel, nomeArquivo } from '../../src/dominio/exportacao.js';
 import { matriz, carregarXlsx } from './bi-sintetico.js';
 import { gerarXlsx } from '../../src/dados/planilha.js';
 
 const dados = mesclar(dadosVazios(), processarLinhas(matriz(), 'teste.xlsx'), '2025-12-01T00:00:00Z').dados;
 const R = resumoPeriodo(dados, '2025-11-01', '2025-11-30');
-const abas = abasDoPainel({ dados, resumo: R, grupoIdade: 'geral', vigilancia: vigilanciaMensal(dados) });
+const abas = abasDoPainel({ dados, resumo: R, grupoIdade: 'geral', vigilancia: vigilanciaMensal(dados), cidades: cidadesMensal(dados) });
 const aba = (nome) => abas.find((a) => a.nome === nome);
 
 test('exportação: uma aba por quadro do painel, com nomes válidos no Excel', () => {
   assert.deepEqual(abas.map((a) => a.nome), ['Resumo', 'Por dia', 'Média mensal', 'Classificação', 'Faixa etária',
-    'Sexo', 'Especialidade', 'Cidade', 'CIDs', 'Tempos', 'Violência e psiquiatria']);
+    'Sexo', 'Especialidade', 'Cidade', 'Cidades por mês', 'CIDs', 'Tempos', 'Violência e psiquiatria']);
   abas.forEach((a) => {
     assert.ok(a.nome.length <= 31 && !/[\\/?*[\]:]/.test(a.nome), a.nome);
     assert.ok(a.linhas.length >= 2, a.nome + ' sem linhas');
@@ -47,6 +47,18 @@ test('exportação: mês de violência sem dado sai como "sem dado", não como z
   assert.deepEqual(a.linhas, [['Mês', 'Mulher', 'Homem', 'Criança', 'Psiquiatria'],
     ['outubro de 2025', 'sem dado', 'sem dado', 'sem dado', 4],
     ['novembro de 2025', 2, 1, 0, 5]]);
+});
+
+test('exportação: cidades por mês com quantidade e %, mês sem dado e linha de total', () => {
+  const cid = [{ mes: '2025-10', n: 3, cidades: {}, completo: false },
+    { mes: '2025-11', n: 4, cidades: { SANTOS: 3, CAMPINAS: 1 }, completo: true }];
+  const a = abasDoPainel({ dados, resumo: R, grupoIdade: 'geral', vigilancia: [], cidades: cid }).find((x) => x.nome === 'Cidades por mês');
+  assert.deepEqual(a.linhas, [
+    ['Cidade', 'outubro de 2025', '%', 'novembro de 2025', '%', 'Total', '%'],
+    ['SANTOS', 'sem dado', '', 3, 75, 3, 75],
+    ['CAMPINAS', 'sem dado', '', 1, 25, 1, 25],
+    ['Total', 'sem dado', '', 4, 100, 4, 100]
+  ]);
 });
 
 test('exportação: nome do arquivo com o período', () => {

@@ -17,8 +17,13 @@ function prioridade(v) {
   var p = U.semAcento(U.txt(v)).toUpperCase();
   return (p === 'AZUL' || p === 'VERDE' || p === 'AMARELO' || p === 'VERMELHO') ? p : 'N/A';
 }
+/* nome da cidade como veio no BI, sem acento, em maiúsculas e com espaços normalizados */
+function cidadeDet(v) {
+  return U.semAcento(U.txt(v)).toUpperCase().replace(/\s+/g, ' ').trim() || 'NÃO INFORMADA';
+}
+/* grupo usado nos relatórios: as cidades da lista; o resto vira OUTROS */
 function cidade(v) {
-  var c = U.semAcento(U.txt(v)).toUpperCase().replace(/\s+/g, ' ');
+  var c = cidadeDet(v);
   return C.CIDADES.indexOf(c) >= 0 ? c : 'OUTROS';
 }
 function sexo(v) {
@@ -75,7 +80,7 @@ function lerPeriodo(rows, h) {
 }
 
 /* ---------- agregados ---------- */
-function novoAgregado() { return { n: 0, prio: {}, cidade: {}, sexo: {}, idade: {}, esp: {}, cid: {}, viol: {}, sc: {}, cm: {} }; }
+function novoAgregado() { return { n: 0, prio: {}, cidade: {}, cidadeDet: {}, sexo: {}, idade: {}, esp: {}, cid: {}, viol: {}, sc: {}, cm: {} }; }
 /* grupo do gráfico de violência: criança (0 a 12, qualquer sexo); a partir de 13, mulher ou homem */
 function grupoViolencia(sx, id) {
   if (id === 'NI') return 'semIdade';
@@ -171,6 +176,7 @@ export function processarLinhas(rows, nomeArquivo, opcoes) {
     ag.n++;
     inc(ag.prio, prio);
     inc(ag.cidade, cidade(r[pos.cidade]));
+    inc(ag.cidadeDet, cidadeDet(r[pos.cidade]));
     var sx = sexo(r[pos.sexo]), id = idade(r[pos.idade]);
     inc(ag.sexo, sx);
     inc(ag.idade, id);
@@ -222,5 +228,5 @@ export function processarLinhas(rows, nomeArquivo, opcoes) {
   };
 }
 
-export const normalizar = { prioridade: prioridade, cidade: cidade, sexo: sexo, idade: idade };
+export const normalizar = { prioridade: prioridade, cidade: cidade, cidadeDet: cidadeDet, sexo: sexo, idade: idade };
 export const _interno = { localizarCabecalho: localizarCabecalho, mapearColunas: mapearColunas, lerPeriodo: lerPeriodo, periodoDasLinhas: periodoDasLinhas };

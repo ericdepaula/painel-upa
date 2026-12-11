@@ -104,6 +104,8 @@ test('validarResultado rejeita entradas inválidas', () => {
   assert.throws(() => validarResultado(sem((r) => { r.codigos.pop(); })), { status: 400 });
   assert.throws(() => validarResultado(sem((r) => { r.linhas = 0; })), { status: 400 });
   assert.throws(() => validarResultado(null), { status: 400 });
+  const dia = Object.keys(ok.dias)[0];
+  assert.throws(() => validarResultado(sem((r) => { r.dias[dia].cidadeDet = { SANTOS: 'x' }; })), { status: 400 });
 });
 
 test('versão da lista de violência: aceita a atual, recusa uma inventada', () => {

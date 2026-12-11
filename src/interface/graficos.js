@@ -84,7 +84,7 @@ var pluginValores = {
     var espaco = meta.data.length ? chart.chartArea.width / meta.data.length : 0;   // largura de cada coluna
     meta.data.forEach(function (el, i) {
       var v = ds.data[i]; if (v === null || v === undefined) return;
-      var t = Number(v).toLocaleString('pt-BR');
+      var t = opts.rotulo ? opts.rotulo(v, i) : Number(v).toLocaleString('pt-BR');
       if (horiz) { ctx.font = '12px ' + fonte; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, el.x + 6, el.y); return; }
       ctx.font = (espaco < 30 ? '10.5px ' : '12px ') + fonte;
       if (ctx.measureText(t).width + 2 <= espaco) { ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(t, el.x, el.y - 4); return; }
@@ -119,7 +119,8 @@ function nfCurto(v, chart) {
   return Number(v).toLocaleString('pt-BR');
 }
 
-/* o: { horizontal, valores, cores, titulos, pular, semPct (tooltip só com a quantidade) } */
+/* o: { horizontal, valores, cores, titulos, pular, semPct (tooltip só com a quantidade),
+ *      comPct (rótulo da barra "quantidade · %"; só nas horizontais) } */
 export function barra(id, labels, values, o) {
   registrar();
   o = o || {};
@@ -132,9 +133,10 @@ export function barra(id, labels, values, o) {
     options: {
       indexAxis: horiz ? 'y' : 'x', responsive: true, maintainAspectRatio: false, animation: false,
       // com muitas colunas o número pode ficar em pé: precisa de mais espaço em cima
-      layout: { padding: horiz ? { right: 48, left: 4 } : { top: o.valores && labels.length > 12 ? 40 : 18 } },
+      layout: { padding: horiz ? { right: o.comPct ? 96 : 48, left: 4 } : { top: o.valores && labels.length > 12 ? 40 : 18 } },
       plugins: {
-        legend: { display: false }, valueLabels: { show: !!o.valores },
+        legend: { display: false },
+        valueLabels: { show: !!o.valores, rotulo: o.comPct ? function (v) { return nf(v) + ' · ' + pct(v, total); } : null },
         tooltip: { callbacks: {
           title: function (it) { return o.titulos ? o.titulos[it[0].dataIndex] : it[0].label; },
           label: function (it) { var v = it.parsed[horiz ? 'x' : 'y']; return o.semPct ? nf(v) : nf(v) + ' (' + pct(v, total) + ')'; }

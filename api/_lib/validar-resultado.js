@@ -12,7 +12,7 @@ function inteiro(v, min) { return Number.isInteger(v) && v >= min; }
 
 function validarAgregado(a, onde) {
   exigir(ehObjeto(a) && inteiro(a.n, 0), onde + ' sem total');
-  ['prio', 'cidade', 'sexo', 'idade', 'esp', 'cid', 'viol'].forEach((k) => {
+  ['prio', 'cidade', 'cidadeDet', 'sexo', 'idade', 'esp', 'cid', 'viol'].forEach((k) => {
     if (a[k] === undefined) return;
     exigir(ehObjeto(a[k]) && Object.values(a[k]).every((v) => inteiro(v, 0)), onde + '.' + k + ' com valor não numérico');
   });

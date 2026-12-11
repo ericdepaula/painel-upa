@@ -1,6 +1,6 @@
 /* Histórico de atendimentos: formato e operações (o mesmo arquivo roda no navegador e na API).
  * Formato: { versao, importacoes: [{id, arquivo, periodo, importadoEm, linhas, notas, semData, codigos, versaoViol}],
- *            dias: [{dia, imp, n, prio, cidade, sexo, idade, esp, cid, viol, sc, cm}], cidDesc: {CID: descrição} } */
+ *            dias: [{dia, imp, n, prio, cidade, cidadeDet (cidade por extenso; só em importações novas), sexo, idade, esp, cid, viol, sc, cm}], cidDesc: {CID: descrição} } */
 import { config } from './config.js';
 import { clonar } from './util.js';
 
