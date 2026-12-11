@@ -40,27 +40,32 @@ h3 { font-size: 14px; margin: 0 0 6px; font-weight: 600; color: var(--titulo); }
 /* layout */
 .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 56px; }
 
-/* cabeçalho institucional (Manual da Marca InSaúde): faixa branca com o logo colorido à esquerda e a
- * trama à direita. A versão colorida do logo pede fundo claro, por isso a faixa é branca nos dois temas.
- * Área de proteção do logo: nada encosta nele (folga de pelo menos a altura das letras "In"). */
-.marca { background: #fff; border-bottom: 1px solid #dde2e4; overflow: hidden; }
-.marca-in { max-width: 1180px; margin: 0 auto; padding: 0 16px; height: 92px; display: flex; align-items: center; justify-content: space-between; position: relative; }
-.marca-logo { height: 62px; width: auto; display: block; }
-.marca-trama { height: 92px; width: auto; display: block; align-self: flex-start; opacity: .55; }
-
-/* faixa escura (Pantone 445 C) com o título, os números principais e os filtros */
-.faixa { background: var(--faixa); color: var(--faixa-ink); }
-.faixa-in { max-width: 1180px; margin: 0 auto; padding: 16px 16px 18px; }
-.faixa-topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+/* faixa escura (Pantone 445 C) com o título, o logo e os números principais.
+ * A trama da marca aparece bem de leve no fundo, à direita. */
+.faixa { background: var(--faixa); color: var(--faixa-ink); position: relative; overflow: hidden; }
+.faixa::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 60%; pointer-events: none;
+  background: url(../img/insaude-trama.png) right top / auto 120% no-repeat; filter: brightness(2.2); opacity: .16; }
+.faixa-in { max-width: 1180px; margin: 0 auto; padding: 18px 16px 20px; position: relative; }
+.faixa-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .faixa-topo > * { min-width: 0; }
-.faixa h1 { color: var(--faixa-ink); font-size: 21px; }
+.faixa h1 { color: var(--faixa-ink); font-size: 22px; }
 .faixa h1 .barra { color: var(--marca-verde); font-weight: 400; margin: 0 6px; }
 .faixa .sub { color: var(--faixa-ink2); }
-.faixa .lado { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; justify-content: flex-end; }
-.faixa label.f { color: var(--faixa-ink2); }
 .faixa button { background: transparent; color: var(--faixa-ink); border-color: rgba(255,255,255,.35); }
 .faixa button:hover { border-color: var(--marca-verde); color: var(--marca-verde); }
-.faixa select, .faixa input[type=date] { background: #fff; color: #2a3236; border-color: transparent; }
+
+/* logo da InSaúde no fim da faixa: a versão colorida pede fundo claro (Manual da Marca),
+ * por isso vai num selo branco; o respiro em volta é a área de proteção do logo */
+.faixa-marca { display: flex; align-items: center; gap: 12px; flex: none; }
+.faixa-topo { flex-wrap: nowrap; }          /* o selo fica sempre no fim da linha; o texto quebra antes dele */
+.faixa-topo > div:first-child { flex: 1 1 auto; }
+.selo { background: #fff; border-radius: 10px; padding: 9px 14px; display: inline-flex; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.selo img { height: 46px; width: auto; display: block; }
+
+/* barra de filtros, logo acima dos gráficos */
+.barra-filtros { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin-bottom: 14px;
+  box-shadow: 0 1px 2px rgba(31, 41, 46, .05); border-left: 4px solid var(--marca-azul); }
+.barra-filtros .espaco { flex: 1 1 auto; }
 .btn-tema { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .btn-tema span[aria-hidden] { font-size: 16px; line-height: 1; }
 .grid { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -75,24 +80,23 @@ h3 { font-size: 14px; margin: 0 0 6px; font-weight: 600; color: var(--titulo); }
 @media (max-width: 820px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 820px) {
-  .marca-trama { display: none; }     /* no estreito, só o logo: a trama disputaria espaço com ele */
-}
 @media (max-width: 600px) {
   body { font-size: 14px; }
   .wrap { padding: 12px 10px 40px; }
   h1 { font-size: 19px; }
   h2 { font-size: 15px; }
-  .marca-in { height: 64px; padding: 0 12px; }
-  .marca-logo { height: 40px; }
-  .faixa-in { padding: 14px 10px 14px; position: relative; }
+  .faixa-in { padding: 12px 10px 14px; }
   .faixa h1 { font-size: 18px; }
-  .faixa-topo { flex-direction: column; align-items: stretch; gap: 10px; }
-  /* celular: botão de tema vira um ícone no canto, ao lado do título */
-  .faixa-topo > div:first-child { padding-right: 50px; }
-  .faixa .lado { display: block; }
-  .btn-tema { position: absolute; top: 12px; right: 10px; padding: 7px 11px; }
+  .faixa::before { width: 100%; opacity: .07; }
+  /* celular: selo e botão de tema numa linha em cima; título embaixo */
+  .faixa-topo { flex-direction: column; align-items: stretch; gap: 12px; }
+  .faixa-marca { order: -1; justify-content: space-between; flex-direction: row-reverse; }
+  .selo { padding: 7px 10px; }
+  .selo img { height: 36px; }
+  .btn-tema { padding: 7px 11px; }
   .btn-tema .rotulo { display: none; }
+  .barra-filtros { padding: 10px 12px; margin-bottom: 10px; }
+  .barra-filtros .espaco { display: none; }
   .grid { gap: 10px; }
 }
 @media (max-width: 380px) {
@@ -105,8 +109,9 @@ h3 { font-size: 14px; margin: 0 0 6px; font-weight: 600; color: var(--titulo); }
   .controls, .no-print { display: none !important; }
   .card, .kpi { break-inside: avoid; }
   /* o navegador não imprime fundos por padrão: a faixa escura vira texto escuro sobre o papel */
-  .marca { border-bottom: 2px solid var(--marca-verde); }
-  .faixa { background: #fff !important; color: #2a3236; }
+  .faixa { background: #fff !important; color: #2a3236; border-bottom: 2px solid var(--marca-verde); }
+  .faixa::before { display: none; }
+  .selo { box-shadow: none; padding: 0; }
   .faixa-in { padding: 10px 0 4px; }
   .faixa h1 { color: #434f55; }
   .faixa .sub { color: #5f6a70; }

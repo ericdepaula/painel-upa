@@ -14,7 +14,7 @@ Painel web com os atendimentos de uma Unidade de Pronto Atendimento (UPA), monta
 - **Filtros:** por mês, por todo o histórico ou por um período qualquer. Há também opção de impressão (ou PDF, em A4).
 - **Exportar .xlsx:** baixa uma planilha do Excel com os números do período escolhido, uma aba por quadro (resumo, por dia, média mensal, classificação, faixa etária, sexo, especialidade, cidade, todos os CIDs, tempos e violência/psiquiatria).
 - **Tema claro e escuro**, com layout pensado primeiro para o celular.
-- **Identidade visual da InSaúde** (OS gestora da UPA), seguindo o Manual da Marca: cabeçalho com o logo e a trama, faixa no Pantone 445 C com os números principais e a paleta da marca nos gráficos. A classificação de risco mantém as cores do protocolo.
+- **Identidade visual da InSaúde** (OS gestora da UPA), seguindo o Manual da Marca: faixa no Pantone 445 C com o título, o logo e os números principais (a trama da marca aparece de leve ao fundo), filtros numa barra logo acima dos gráficos e a paleta da marca nos gráficos. A classificação de risco mantém as cores do protocolo.
 
 | Violência e saúde mental | No celular, tema escuro |
 |---|---|

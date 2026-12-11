@@ -10,13 +10,7 @@
 <script src="assets/js/tema.js"></script>
 </head>
 <body>
-<header class="marca">
-  <div class="marca-in">
-    <img class="marca-logo" src="assets/img/insaude-logo.png" alt="InSaúde – Instituto Nacional de Pesquisa e Gestão">
-    <img class="marca-trama" src="assets/img/insaude-trama.png" alt="" aria-hidden="true">
-  </div>
-</header>
-<div class="faixa">
+<header class="faixa">
   <div class="faixa-in">
     <div class="faixa-topo">
       <div>
@@ -24,12 +18,13 @@
         <p class="sub">Lê o BI exportado do sistema e guarda apenas totais por dia. O arquivo do BI é lido neste computador: nenhum dado de paciente é gravado nem enviado.</p>
         <p class="sub" id="modo" style="margin-top:6px">Carregando o histórico…</p>
       </div>
-      <div class="lado no-print">
-        <button id="btn-tema" class="btn-tema" type="button"></button>
+      <div class="faixa-marca">
+        <button id="btn-tema" class="btn-tema no-print" type="button"></button>
+        <span class="selo"><img src="assets/img/insaude-logo.png" alt="InSaúde – Instituto Nacional de Pesquisa e Gestão"></span>
       </div>
     </div>
   </div>
-</div>
+</header>
 <div class="wrap">
 
   <section class="card" id="sec-hist">
