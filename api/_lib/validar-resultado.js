@@ -1,7 +1,6 @@
 /* Confere a estrutura do que o navegador envia (saída do parser) antes de gravar.
  * Não é autenticação: só impede gravar lixo ou algo que quebre o painel. */
-'use strict';
-const { ErroHttp } = require('./erros');
+import { ErroHttp } from './erros.js';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const HASH = /^[0-9a-z]{1,12}$/;
@@ -37,4 +36,4 @@ function validarResultado(r) {
   return r;
 }
 
-module.exports = { validarResultado };
+export { validarResultado };

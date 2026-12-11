@@ -1,8 +1,7 @@
 /* POST   /api/importacoes  { base, resultado }  -> { revisao, removidas }
  * DELETE /api/importacoes?id=N&base=...        -> { revisao } */
-'use strict';
-const { definirRota } = require('./_lib/http');
-const servicoPadrao = require('./_lib/padrao');
+import { definirRota } from './_lib/http.js';
+import servicoPadrao from './_lib/padrao.js';
 
 const metodos = {
   async POST({ servico, corpo }) {
@@ -17,5 +16,5 @@ const metodos = {
 };
 
 const criar = (fabrica) => definirRota(metodos, fabrica);
-module.exports = criar(servicoPadrao);
-module.exports.criar = criar;
+export default criar(servicoPadrao);
+export { criar };

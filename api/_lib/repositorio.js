@@ -3,7 +3,6 @@
  *  historico/painel.json   mesmo histórico sem as impressões digitais dos códigos (painel)
  *  historico/copias/*.json cópias de segurança, mantidas por DIAS_COPIAS dias
  * O adaptador `blob` segue a interface de api/_lib/blob-vercel.js (e do falso dos testes). */
-'use strict';
 
 const DIAS_COPIAS = 7;
 const ATUAL = 'historico/atual.json';
@@ -82,4 +81,4 @@ function criarRepositorio(blob, relogio = () => new Date()) {
   };
 }
 
-module.exports = { criarRepositorio, DIAS_COPIAS };
+export { criarRepositorio, DIAS_COPIAS };

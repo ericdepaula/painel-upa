@@ -1,6 +1,5 @@
 /* Utilitários HTTP comuns às rotas de api/. */
-'use strict';
-const { ErroHttp } = require('./erros');
+import { ErroHttp } from './erros.js';
 
 const LIMITE_CORPO = 3 * 1024 * 1024;   // 3 MB
 
@@ -51,4 +50,4 @@ function definirRota(metodos, fabricaServico) {
   };
 }
 
-module.exports = { lerCorpoJson, responder, definirRota, LIMITE_CORPO };
+export { lerCorpoJson, responder, definirRota, LIMITE_CORPO };

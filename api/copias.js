@@ -1,8 +1,7 @@
 /* GET  /api/copias                    -> { copias: [{ nome, gravadoEm, importacoes, atendimentos }] }
  * POST /api/copias  { base, copia }   -> { revisao }   (restaura a cópia; o atual vira cópia) */
-'use strict';
-const { definirRota } = require('./_lib/http');
-const servicoPadrao = require('./_lib/padrao');
+import { definirRota } from './_lib/http.js';
+import servicoPadrao from './_lib/padrao.js';
 
 const metodos = {
   async GET({ servico }) { return { copias: await servico.copias() }; },
@@ -14,5 +13,5 @@ const metodos = {
 };
 
 const criar = (fabrica) => definirRota(metodos, fabrica);
-module.exports = criar(servicoPadrao);
-module.exports.criar = criar;
+export default criar(servicoPadrao);
+export { criar };

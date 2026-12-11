@@ -1,10 +1,9 @@
 /* Serviço de produção: repositório sobre o Vercel Blob. Criado sob demanda (os testes injetam outro). */
-'use strict';
-const { criarServico } = require('./servico');
-const { criarRepositorio } = require('./repositorio');
-const { criarBlobVercel } = require('./blob-vercel');
+import { criarServico } from './servico.js';
+import { criarRepositorio } from './repositorio.js';
+import { criarBlobVercel } from './blob-vercel.js';
 
 let servico = null;
-module.exports = function servicoPadrao() {
+export default function servicoPadrao() {
   return servico || (servico = criarServico(criarRepositorio(criarBlobVercel())));
 };

@@ -1,14 +1,13 @@
-'use strict';
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { Readable } = require('node:stream');
-const { criarRepositorio } = require('../../api/_lib/repositorio');
-const { criarServico } = require('../../api/_lib/servico');
-const historico = require('../../api/historico');
-const importacoes = require('../../api/importacoes');
-const copias = require('../../api/copias');
-const { criarBlobFalso } = require('./blob-falso');
-const { resultadoExemplo } = require('./fixtures');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Readable } from 'node:stream';
+import { criarRepositorio } from '../../api/_lib/repositorio.js';
+import { criarServico } from '../../api/_lib/servico.js';
+import * as historico from '../../api/historico.js';
+import * as importacoes from '../../api/importacoes.js';
+import * as copias from '../../api/copias.js';
+import { criarBlobFalso } from './blob-falso.js';
+import { resultadoExemplo } from './fixtures.js';
 
 function req(method, url, corpo) {
   const texto = corpo === undefined ? '' : (typeof corpo === 'string' ? corpo : JSON.stringify(corpo));

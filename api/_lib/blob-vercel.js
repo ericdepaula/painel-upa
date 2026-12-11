@@ -1,8 +1,7 @@
 /* Adaptador do Vercel Blob (store privado; credencial do projeto conectado - BLOB_READ_WRITE_TOKEN
  * na variável de ambiente do Vercel, ou OIDC - lida pelo próprio @vercel/blob; nada no código).
  * Mesma interface do blob falso dos testes (tests/api/blob-falso.js). */
-'use strict';
-const { get, put, list, del, issueSignedToken, presignUrl, BlobNotFoundError } = require('@vercel/blob');
+import { get, put, list, del, issueSignedToken, presignUrl, BlobNotFoundError } from '@vercel/blob';
 
 const VALIDADE_URL_MS = 10 * 60 * 1000;   // link de leitura vale 10 minutos
 
@@ -42,4 +41,4 @@ function criarBlobVercel() {
   };
 }
 
-module.exports = { criarBlobVercel };
+export { criarBlobVercel };

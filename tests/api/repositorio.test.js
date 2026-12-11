@@ -1,8 +1,7 @@
-'use strict';
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { criarRepositorio, DIAS_COPIAS } = require('../../api/_lib/repositorio');
-const { criarBlobFalso, criarRelogio } = require('./blob-falso');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { criarRepositorio, DIAS_COPIAS } from '../../api/_lib/repositorio.js';
+import { criarBlobFalso, criarRelogio } from './blob-falso.js';
 
 function dadosExemplo(nImp) {
   const importacoes = [], dias = [];

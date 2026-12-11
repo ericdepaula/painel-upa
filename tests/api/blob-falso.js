@@ -1,5 +1,4 @@
 /* Blob em memória com a mesma interface de api/_lib/blob-vercel.js, para os testes. */
-'use strict';
 
 function criarRelogio(iso) {
   let t = new Date(iso).getTime();
@@ -23,4 +22,4 @@ function criarBlobFalso(relogio = () => new Date()) {
   };
 }
 
-module.exports = { criarBlobFalso, criarRelogio };
+export { criarBlobFalso, criarRelogio };

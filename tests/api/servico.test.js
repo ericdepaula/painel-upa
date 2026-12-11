@@ -1,11 +1,10 @@
-'use strict';
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { criarRepositorio } = require('../../api/_lib/repositorio');
-const { criarServico } = require('../../api/_lib/servico');
-const { validarResultado } = require('../../api/_lib/validar-resultado');
-const { criarBlobFalso, criarRelogio } = require('./blob-falso');
-const { resultadoExemplo } = require('./fixtures');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { criarRepositorio } from '../../api/_lib/repositorio.js';
+import { criarServico } from '../../api/_lib/servico.js';
+import { validarResultado } from '../../api/_lib/validar-resultado.js';
+import { criarBlobFalso, criarRelogio } from './blob-falso.js';
+import { resultadoExemplo } from './fixtures.js';
 
 function montar() {
   const relogio = criarRelogio('2026-12-08T10:00:00Z');
