@@ -103,16 +103,16 @@ function htmlKpis(R, iv) {
 
 function htmlGraficos(R, cids) {
   var on = function (g) { return estado.grupoIdade === g ? 'on' : ''; };
-  // grade mobile-first: 1 coluna no celular, 2 no tablet, 12 no computador (classes em painel.css)
+  // grade mobile-first: 1 coluna no celular, 2 no tablet, 12 no computador; no papel, 2 (classes em painel.css)
   return '<div class="painel-grid">' +
     G.cartao('Média de atendimentos por mês', 'Média por dia de cada mês · todo o histórico', 'c-mes', 230, '', 'g-5') +
     G.cartao('Atendimentos por dia', 'Conta no dia do início médico', 'c-dia', 230, '', 'g-7 t-2') +
-    G.cartao('Classificação de risco', 'Cor da classificação', 'c-prio', 270, '', 'g-6') +
+    G.cartao('Classificação de risco', 'Cor da classificação', 'c-prio', 270, '', 'g-6 p-2') +
     G.cartao('Faixa etária', '', 'c-idade', 240,
       '<span class="seg no-print" id="seg-idade"><button data-g="geral" class="' + on('geral') + '">0–12 · 13–17 · 18–59 · 60+</button><button data-g="cid" class="' + on('cid') + '">0–12 · 13–59 · 60+</button></span>', 'g-6') +
     G.cartao('Sexo', '', 'c-sexo', G.altura(3), '', 'g-5') +
     G.cartao('Atendimentos por especialidade', '', 'c-esp', G.altura(Object.keys(R.esp).length), '', 'g-7') +
-    G.cartao('Cidade de residência', 'Grupos usados nos relatórios', 'c-cidade', G.altura(6), '', 'g-5') +
+    G.cartao('Cidade de residência', 'Grupos usados nos relatórios', 'c-cidade', G.altura(6), '', 'g-5 p-2') +
     G.cartao('10 CIDs mais utilizados', 'Pelo código do CID; passe o mouse para ver a descrição', 'c-cid', G.altura(cids.length), '', 'g-7 t-2') +
     htmlSecaoVigilancia() +
     VIG.map(function (v) { return G.cartao(v.titulo, v.sub, 'c-' + v.id, 200, '', 'g-3'); }).join('') +
@@ -253,6 +253,17 @@ $('conteudo').addEventListener('change', function (e) {
 
 // troca de tema (botão, sistema ou impressão): os gráficos leem as cores na hora de desenhar
 window.addEventListener('upa:tema', render);
+
+// impressão: a classe "imprimindo" dá à página, já na tela, a largura e a grade do papel (painel.css);
+// os gráficos são medidos de novo nesse tamanho, com resolução dobrada, e voltam ao normal depois
+window.addEventListener('beforeprint', function () {
+  document.documentElement.classList.add('imprimindo');
+  G.redimensionarTodos(2);
+});
+window.addEventListener('afterprint', function () {
+  document.documentElement.classList.remove('imprimindo');
+  G.redimensionarTodos();
+});
 
 cartao('Carregando dados…');
 iniciar({ para: 'painel' }).then(function (r) {

@@ -27,6 +27,34 @@
   .painel-grid > .g-7 { grid-column: span 7; }
   .painel-grid > .g-8 { grid-column: span 8; }
 }
+/* ---------- impressão ----------
+ * Ao imprimir, o painel põe a classe "imprimindo" no <html> (painel.js) e mede os gráficos de novo.
+ * Estas regras valem com a classe (na tela, durante a medição) e no papel, e não dependem da largura
+ * da janela: assim o gráfico é medido exatamente no tamanho em que sai impresso.
+ * Papel A4 retrato, margem de 12 mm: sobram 186 mm de largura. Duas colunas. */
+@page { size: A4 portrait; margin: 12mm; }
+html.imprimindo .wrap { width: 186mm; max-width: none; margin: 0; padding: 0; }
+html.imprimindo .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html.imprimindo .painel-grid { gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; }
+html.imprimindo .painel-grid > .card { grid-column: auto; display: flex; flex-direction: column; }
+html.imprimindo .painel-grid > .card > .chart-box { flex: 1 0 auto; }
+/* "p-2": linha toda só no papel (rosca com legenda ao lado; cidade fecha a linha de sexo/especialidade) */
+html.imprimindo .painel-grid > .t-2,
+html.imprimindo .painel-grid > .p-2,
+html.imprimindo .painel-grid > .span2,
+html.imprimindo .painel-grid > .secao { grid-column: 1 / -1; }
+/* o que some no papel some também na medição, senão a altura dos cartões muda depois de medida */
+html.imprimindo .no-print, html.imprimindo .controls { display: none !important; }
+/* "Ver como tabela" fechado não serve no papel */
+html.imprimindo details:not([open]) { display: none; }
+@media print {
+  details:not([open]) { display: none; }
+  /* violência e saúde mental começa em folha nova (o título não fica sozinho no pé da página) */
+  .painel-grid > .secao { break-before: page; margin-top: 0; }
+  /* garantia, caso o navegador não avise antes de imprimir: o gráfico nunca passa da caixa */
+  .chart-box canvas { max-width: 100%; }
+}
+
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg button { border: 0; border-radius: 0; padding: 5px 10px; font-size: 12.5px; background: var(--surface); }
 .seg button.on { background: var(--accent); color: var(--accent-ink); }

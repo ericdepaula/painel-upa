@@ -255,6 +255,19 @@ export function linha(id, labels, values, o) {
 
 export function destruirTodos() { ativos.forEach(function (c) { c.destroy(); }); ativos = []; }
 
+/* mede de novo todos os gráficos pelo tamanho atual da caixa. O Chart.js só faz isso sozinho quando a
+ * janela muda; na impressão a largura muda sem aviso. dpr: resolução do desenho (2 = nítido no papel);
+ * sem dpr volta à da tela. Duas passadas: a rosca muda a altura da própria caixa ao ser medida,
+ * o que pode mudar a altura do vizinho na mesma linha. */
+export function redimensionarTodos(dpr) {
+  for (var passada = 0; passada < 2; passada++) {
+    ativos.forEach(function (c) {
+      if (dpr) c.options.devicePixelRatio = dpr; else delete c.options.devicePixelRatio;
+      c.resize();
+    });
+  }
+}
+
 /* HTML de um cartão com canvas + espaço para a tabela (id "t-" + id) */
 /* classe: true = ocupa a linha toda (span2) ou texto com classes de tamanho na grade */
 export function cartao(titulo, sub, id, altura, extra, classe) {
