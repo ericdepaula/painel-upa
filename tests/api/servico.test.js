@@ -5,6 +5,7 @@ import { criarServico } from '../../api/_lib/servico.js';
 import { validarResultado } from '../../api/_lib/validar-resultado.js';
 import { criarBlobFalso, criarRelogio } from './blob-falso.js';
 import { resultadoExemplo } from './fixtures.js';
+import { config } from '../../src/dominio/config.js';
 
 function montar() {
   const relogio = criarRelogio('2026-12-08T10:00:00Z');
@@ -103,6 +104,15 @@ test('validarResultado rejeita entradas inválidas', () => {
   assert.throws(() => validarResultado(sem((r) => { r.codigos.pop(); })), { status: 400 });
   assert.throws(() => validarResultado(sem((r) => { r.linhas = 0; })), { status: 400 });
   assert.throws(() => validarResultado(null), { status: 400 });
+});
+
+test('versão da lista de violência: aceita a atual, recusa uma inventada', () => {
+  const ok = resultadoExemplo('2025-11-01', '2025-11-30');
+  assert.equal(ok.versaoViol, config.VERSAO_VIOLENCIA);
+  assert.equal(validarResultado(ok), ok);
+  for (const v of ['2', 0, 1.5, config.VERSAO_VIOLENCIA + 1]) {
+    assert.throws(() => validarResultado({ ...ok, versaoViol: v }), { status: 400 }, 'aceitou ' + v);
+  }
 });
 
 test('substituir com dados inválidos → 400', async () => {

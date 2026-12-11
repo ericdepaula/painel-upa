@@ -216,6 +216,7 @@ export function processarLinhas(rows, nomeArquivo, opcoes) {
     codigos: codigos.sort(),        // impressões digitais dos códigos gravados
     jaImportados: jaPorImp,         // { idImportação: quantidade }
     conferido: !!indice,
+    versaoViol: C.VERSAO_VIOLENCIA,  // lista de CIDs de violência usada na contagem
     suspeito: fora >= C.LIMITE_FORA_PERIODO_MIN && fora / Math.max(c.linhas, 1) > C.LIMITE_FORA_PERIODO,
     notas: gerarNotas(c, periodo, periodoDoCabecalho)
   };

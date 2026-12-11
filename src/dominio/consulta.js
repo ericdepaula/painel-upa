@@ -68,12 +68,14 @@ export function mediaMensal(dados) {
  * psiq sai da contagem por CID, que existe em todo o histórico; a violência por grupo só existe
  * nos dias importados depois desta versão (campo viol): mês com algum dia sem ele fica completo=false. */
 export function vigilanciaMensal(dados) {
-  var meses = {}, PSI = config.CIDS_PSIQUIATRIA;
+  var meses = {}, PSI = config.CIDS_PSIQUIATRIA, versao = {};
+  // versão da lista de CIDs de violência com que cada importação foi contada (sem o campo = lista antiga)
+  (dados.importacoes || []).forEach(function (im) { versao[im.id] = im.versaoViol || 1; });
   dados.dias.forEach(function (a) {
     var k = a.dia.slice(0, 7);
     var m = meses[k] || (meses[k] = { mes: k, mulher: 0, homem: 0, crianca: 0, psiq: 0, completo: true });
     Object.keys(a.cid || {}).forEach(function (c) { if (cidNaLista(c, PSI)) m.psiq += a.cid[c]; });
-    if (!a.viol) { m.completo = false; return; }
+    if (!a.viol || (versao[a.imp] || 1) < config.VERSAO_VIOLENCIA) { m.completo = false; return; }
     m.mulher += a.viol.mulher || 0; m.homem += a.viol.homem || 0; m.crianca += a.viol.crianca || 0;
   });
   return Object.keys(meses).sort().map(function (k) { return meses[k]; });

@@ -31,10 +31,16 @@ export const config = {
   },
 
   /* Vigilância: o CID do atendimento entra se COMEÇA com um destes códigos (pontos são ignorados).
-   * Violência (abuso sexual, abandono e agressão): mesma lista do levantamento em R. */
-  CIDS_VIOLENCIA: ['Z614', 'X85', 'X86', 'X87', 'X88', 'X89', 'X90', 'X91', 'X92', 'X93', 'X94', 'X95', 'X96',
-    'X97', 'X98', 'X99', 'Y0', 'Y070', 'Y071', 'Y072', 'Y073', 'Y074', 'Y075', 'Y076', 'Y077', 'Y078', 'Y079',
-    'T74', 'T741', 'T742', 'T743', 'T748', 'T749', 'Z044', 'Z045'],
+   * Violência (abuso sexual, abandono e agressão):
+   *   Y00–Y09 agressões (inclui Y07 maus-tratos) · R45.6 violência física · T74.x maus-tratos, abandono e abuso sexual
+   *   Z61.4 e Z61.6 abuso de criança · e, por semelhança: X85–X99 demais agressões, Z04.4 e Z04.5 exame após
+   *   estupro/alegada agressão. */
+  CIDS_VIOLENCIA: ['Y0', 'R456', 'T74', 'Z614', 'Z616',
+    'X85', 'X86', 'X87', 'X88', 'X89', 'X90', 'X91', 'X92', 'X93', 'X94', 'X95', 'X96', 'X97', 'X98', 'X99',
+    'Z044', 'Z045'],
+  /* Suba este número sempre que mudar CIDS_VIOLENCIA: a contagem é feita na importação, e os meses
+   * importados com uma versão anterior aparecem no painel como "importe de novo". */
+  VERSAO_VIOLENCIA: 2,
   CIDS_PSIQUIATRIA: ['F41', 'F20', 'F43', 'F32', 'X6'],
   IDADE_CRIANCA_MAX: 12,    // violência: até 12 anos = criança; a partir de 13 = mulher/homem pelo sexo
 };

@@ -65,7 +65,12 @@ flowchart LR
 
 O CID do atendimento entra na contagem se **começar** com um destes códigos. Pontos e espaços são ignorados, então `Y07.1` conta como `Y071`.
 
-- **Violência** (abuso sexual, abandono e agressão): `Z614`, `X85`–`X99`, `Y0`, `Y070`–`Y079`, `T74`, `T741`, `T742`, `T743`, `T748`, `T749`, `Z044`, `Z045`.
+- **Violência** (abuso sexual, abandono e agressão):
+  - `Y00`–`Y09`: agressões (inclui `Y07`, maus-tratos)
+  - `R45.6`: violência física
+  - `T74.x`: maus-tratos, abandono e abuso sexual
+  - `Z61.4` e `Z61.6`: abuso de criança
+  - por semelhança: `X85`–`X99` (demais agressões) e `Z04.4`/`Z04.5` (exame após estupro ou alegada agressão)
 - **Psiquiatria:** `F41`, `F20`, `F43`, `F32`, `X6`.
 
 Na violência, cada atendimento entra em **um único** grupo:
@@ -73,7 +78,7 @@ Na violência, cada atendimento entra em **um único** grupo:
 - **criança:** até 12 anos, de qualquer sexo;
 - **mulher** ou **homem:** a partir de 13 anos, conforme o sexo.
 
-As listas ficam em [`src/dominio/config.js`](src/dominio/config.js).
+As listas ficam em [`src/dominio/config.js`](src/dominio/config.js). A violência é contada no momento da importação, porque precisa da idade e do sexo de cada atendimento. Por isso, ao mudar `CIDS_VIOLENCIA`, suba também `VERSAO_VIOLENCIA`: o painel passa a pedir que os meses importados com a lista antiga sejam importados de novo.
 
 ## Arquitetura
 

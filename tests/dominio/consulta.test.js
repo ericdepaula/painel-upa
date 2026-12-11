@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { processarLinhas } from '../../src/dominio/parser.js';
 import { dadosVazios, mesclar } from '../../src/dominio/historico.js';
 import { resumoPeriodo, vigilanciaMensal, faixas, mediaMensal } from '../../src/dominio/consulta.js';
+import { config } from '../../src/dominio/config.js';
 import { matriz } from './bi-sintetico.js';
 
 const m1 = mesclar(dadosVazios(), processarLinhas(matriz(), 'teste.xlsx'), '2025-12-01T00:00:00Z');
@@ -16,16 +17,25 @@ test('recorte de dias não inclui sem data', () => {
   assert.deepEqual([R.total, R.nSemData, R.diasComDados], [2, 0, 1]);
 });
 
+const V = config.VERSAO_VIOLENCIA;
 test('vigilância por mês: soma violência e psiquiatria; mês sem o dado novo fica incompleto', () => {
-  const d = { importacoes: [], dias: [
-    { dia: '2025-10-02', n: 3, cid: { F410: 1, R51: 2 } },                                   // importado antes: sem viol
-    { dia: '2025-11-01', n: 5, cid: { F20: 1, F432: 2, X600: 1, R51: 1 }, viol: { mulher: 2, crianca: 1 } },
-    { dia: '2025-11-02', n: 2, cid: { F329: 1, T741: 1 }, viol: { homem: 1 } }
+  const d = { importacoes: [{ id: 1 }, { id: 2, versaoViol: V }], dias: [
+    { dia: '2025-10-02', imp: 1, n: 3, cid: { F410: 1, R51: 2 } },                                   // importado antes: sem viol
+    { dia: '2025-11-01', imp: 2, n: 5, cid: { F20: 1, F432: 2, X600: 1, R51: 1 }, viol: { mulher: 2, crianca: 1 } },
+    { dia: '2025-11-02', imp: 2, n: 2, cid: { F329: 1, T741: 1 }, viol: { homem: 1 } }
   ] };
   assert.deepEqual(vigilanciaMensal(d), [
     { mes: '2025-10', mulher: 0, homem: 0, crianca: 0, psiq: 1, completo: false },
     { mes: '2025-11', mulher: 2, homem: 1, crianca: 1, psiq: 5, completo: true }
   ]);
+});
+
+test('vigilância: mês importado com a lista antiga de CIDs de violência fica incompleto', () => {
+  const d = { importacoes: [{ id: 1, versaoViol: V - 1 }, { id: 2 }], dias: [
+    { dia: '2025-10-02', imp: 1, n: 1, cid: {}, viol: { mulher: 1 } },
+    { dia: '2025-11-02', imp: 2, n: 1, cid: {}, viol: { homem: 1 } }        // viol sem versão = lista antiga
+  ] };
+  assert.deepEqual(vigilanciaMensal(d).map((m) => m.completo), [false, false]);
 });
 
 test('faixa geral: 18 e 19 anos contam como adulto', () => {

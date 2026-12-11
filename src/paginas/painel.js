@@ -16,7 +16,9 @@ var REGRAS = [
   'A <b>média por dia</b> é o total de atendimentos que têm dia dividido pelos dias que tiveram atendimento no período. O grupo "Sem data" fica de fora dessa média.',
   'Os tempos médios usam os horários do BI (senha → início da classificação e fim da classificação → início médico), não as colunas de espera do sistema.',
   '<b>Prioridade vermelha</b> vai direto para a sala vermelha: a espera classificação → médico é fixada em <b>00:00:00</b>.',
-  'Tempos <b>negativos</b> (um horário anterior ao outro) entram como 0 e são contados na coluna "Negativos".'
+  'Tempos <b>negativos</b> (um horário anterior ao outro) entram como 0 e são contados na coluna "Negativos".',
+  '<b>Violência</b> (abuso sexual, abandono e agressão): entram os atendimentos com CID de agressão <b>Y00 a Y09</b> (inclui Y07, maus-tratos), <b>R45.6</b> (violência física), <b>T74.x</b> (maus-tratos, abandono e abuso sexual), <b>Z61.4 e Z61.6</b> (abuso de criança) e, por semelhança, <b>X85 a X99</b> (demais agressões) e <b>Z04.4 e Z04.5</b> (exame após estupro ou alegada agressão). Até 12 anos conta como criança; a partir de 13, como mulher ou homem pelo sexo. Cada atendimento entra em um só grupo.',
+  '<b>Psiquiatria</b>: atendimentos com CID ' + cfg.CIDS_PSIQUIATRIA.join(', ') + '.'
 ];
 
 /* gráficos de vigilância (contagem por mês; listas de CID em src/dominio/config.js) */
@@ -191,7 +193,7 @@ function desenharGraficos(R, cids) {
   var faltam = VM.filter(function (m) { return !m.completo; }).map(function (m) { return nomeMes(m.mes); });
   $('vig-aviso').innerHTML = faltam.length ? '<div class="note atencao"><span><span class="tag">Atenção</span>Os gráficos de violência ainda não têm ' +
     (faltam.length === 1 ? 'o mês de ' : 'os meses de ') + esc(faltam.join(', ')) +
-    ': esses meses foram importados antes desta contagem existir. Importe de novo o BI desses meses para preencher.</span></div>' : '';
+    ': esses meses foram importados antes da lista atual de CIDs de violência (ver "Como os números foram calculados"). Importe de novo o BI desses meses para atualizar.</span></div>' : '';
   VIG.forEach(function (v) {
     var val = VM.map(function (m) { return v.campo === 'psiq' || m.completo ? m[v.campo] : null; });
     G.barra('c-' + v.id, rot, val, { valores: true, semPct: true, cores: G.css(v.cor), titulos: VM.map(function (m) { return nomeMes(m.mes); }) });

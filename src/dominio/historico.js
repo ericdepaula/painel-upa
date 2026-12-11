@@ -1,5 +1,5 @@
 /* Histórico de atendimentos: formato e operações (o mesmo arquivo roda no navegador e na API).
- * Formato: { versao, importacoes: [{id, arquivo, periodo, importadoEm, linhas, notas, semData, codigos}],
+ * Formato: { versao, importacoes: [{id, arquivo, periodo, importadoEm, linhas, notas, semData, codigos, versaoViol}],
  *            dias: [{dia, imp, n, prio, cidade, sexo, idade, esp, cid, viol, sc, cm}], cidDesc: {CID: descrição} } */
 import { config } from './config.js';
 import { clonar } from './util.js';
@@ -22,7 +22,8 @@ export function mesclar(dados, res, agoraIso) {
   d.importacoes.push({
     id: id, arquivo: novo.arquivo, periodo: novo.periodo, importadoEm: agoraIso || new Date().toISOString(),
     linhas: novo.linhas, notas: novo.notas, semData: novo.semData,
-    codigos: (novo.codigos || []).join(',')       // impressões digitais (validador.js), não os códigos
+    codigos: (novo.codigos || []).join(','),      // impressões digitais (validador.js), não os códigos
+    versaoViol: novo.versaoViol || 1              // lista de CIDs de violência usada (config.VERSAO_VIOLENCIA)
   });
   Object.keys(novo.dias).sort().forEach(function (dia) {
     var a = novo.dias[dia]; a.dia = dia; a.imp = id; d.dias.push(a);

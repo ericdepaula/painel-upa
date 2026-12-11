@@ -1,6 +1,7 @@
 /* Confere a estrutura do que o navegador envia (saída do parser) antes de gravar.
  * Não é autenticação: só impede gravar lixo ou algo que quebre o painel. */
 import { ErroHttp } from './erros.js';
+import { config } from '../../src/dominio/config.js';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const HASH = /^[0-9a-z]{1,12}$/;
@@ -33,6 +34,8 @@ function validarResultado(r) {
   exigir(Array.isArray(r.notas), 'notas inválidas');
   exigir(ehObjeto(r.cidDesc), 'descrições de CID inválidas');
   exigir(typeof r.arquivo === 'string' && r.arquivo.length <= 200, 'nome de arquivo inválido');
+  // versão da lista de CIDs de violência: ausente (navegador antigo) ou no máximo a atual
+  exigir(r.versaoViol === undefined || (inteiro(r.versaoViol, 1) && r.versaoViol <= config.VERSAO_VIOLENCIA), 'versão da lista de violência inválida');
   return r;
 }
 
