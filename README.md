@@ -45,7 +45,7 @@ flowchart LR
 
 - **Duplicados:** cada atendimento entra uma vez só. O código é conferido contra o próprio arquivo e contra tudo o que já foi gravado.
 - **Período sobreposto:** importar de novo um mês já gravado substitui a importação anterior.
-- **Datas suspeitas:** se mais de 5% dos atendimentos caírem fora do período do relatório, o importador pede confirmação.
+- **Datas suspeitas:** se mais de 5% dos atendimentos (e pelo menos 30) caírem fora do período do relatório, o importador pede confirmação.
 - **Gravação simultânea:** se duas pessoas gravarem ao mesmo tempo, a segunda recebe um aviso e o importador refaz a conferência.
 - **Backup manual:** "Baixar histórico" salva um `.json` no computador, e "Abrir arquivo…" restaura esse backup.
 
@@ -124,7 +124,7 @@ Requisitos: Node.js 24 e a [Vercel CLI](https://vercel.com/docs/cli).
 
 ```bash
 npm install
-npm run dev      # vercel dev: páginas e API em http://localhost:3000
+npx vercel dev   # páginas e API em http://localhost:3000
 npm test         # todos os testes (node --test)
 ```
 
